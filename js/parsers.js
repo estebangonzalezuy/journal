@@ -44,32 +44,74 @@ function takeDate(line, { dayFirst = true } = {}) {
 const pad = (n) => String(n).padStart(2, '0');
 const iso = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
 
-/** Find money tokens anywhere in a string. */
-const MONEY_RE = /(?:^|[\s(])([-+−]?\s?(?:[€£$]\s?)?\d{1,3}(?:[.,\s]\d{3})*(?:[.,]\d{2})?|[-+−]?\s?(?:[€£$]\s?)?\d+(?:[.,]\d{2}))\s?([€£$]|EUR|GBP|USD)?(?=$|[\s)])/g;
+/**
+ * Money tokens. Deliberately permissive about shape, because the exact format is
+ * decided by parseAmount rather than by a per-bank assumption.
+ * Handles a leading or trailing minus, parentheses, and a symbol on either side.
+ */
+const MONEY_RE = /(?:^|[\s(])([-+\u2212]?\s?[€£$]?\s?\d[\d.,]*\d|[-+\u2212]?\s?[€£$]?\s?\d)\s?(-)?\s?\)?\s?([€£$]|EUR|GBP|USD)?(?=$|[\s),])/g;
 
-function toNumber(raw, decimal) {
-  let s = raw.replace(/[€£$\s]/g, '').replace(/−/g, '-');
-  const neg = s.startsWith('-') || s.startsWith('(');
-  s = s.replace(/^[-+(]/, '').replace(/\)$/, '');
-  if (decimal === ',') s = s.replace(/\./g, '').replace(',', '.');
-  else s = s.replace(/,/g, '');
-  const n = parseFloat(s);
-  if (Number.isNaN(n)) return null;
+/**
+ * Convert a money string to a number WITHOUT trusting a per-bank decimal convention.
+ * Statements mix conventions (a Spanish bank can still print "1,000.00" for a foreign
+ * card charge), so the separator is inferred from the token itself:
+ *
+ *   - both separators present  -> the rightmost one is the decimal point
+ *   - one separator, 3 digits after, appearing once -> thousands grouping (1,000 = 1000)
+ *   - one separator, 1-2 digits after -> decimal point (1,50 = 1.5)
+ *   - the same separator repeated -> all grouping (1.234.567)
+ *
+ * The 3-digit rule is the important one: currency decimals are always 1-2 digits, so a
+ * separator followed by exactly three digits can only be a thousands separator. That is
+ * what makes "1,000" parse as one thousand instead of one.
+ */
+export function parseAmount(raw) {
+  let s = String(raw).replace(/[€£$\s\u00a0]/g, '').replace(/\u2212/g, '-');
+  // Some Spanish statements put the minus after the number: "1.234,56-"
+  const neg = /^[-(]/.test(s) || /[-)]$/.test(s);
+  s = s.replace(/^[-+(]/, '').replace(/[-)]$/, '');
+  if (!/^\d[\d.,]*$/.test(s)) return null;
+
+  const lastComma = s.lastIndexOf(',');
+  const lastDot = s.lastIndexOf('.');
+  let decimalPos = -1;
+
+  if (lastComma >= 0 && lastDot >= 0) {
+    decimalPos = Math.max(lastComma, lastDot);
+  } else if (lastComma >= 0 || lastDot >= 0) {
+    const pos = Math.max(lastComma, lastDot);
+    const sep = s[pos];
+    const digitsAfter = s.length - pos - 1;
+    const occurrences = s.split(sep).length - 1;
+    if (occurrences === 1 && digitsAfter !== 3) decimalPos = pos;
+  }
+
+  let intPart = decimalPos >= 0 ? s.slice(0, decimalPos) : s;
+  const fracPart = decimalPos >= 0 ? s.slice(decimalPos + 1) : '';
+  intPart = intPart.replace(/[.,]/g, '');
+  if (!/^\d*$/.test(intPart) || !/^\d*$/.test(fracPart)) return null;
+
+  const n = Number(`${intPart || '0'}.${fracPart || '0'}`);
+  if (!Number.isFinite(n)) return null;
   return neg ? -n : n;
 }
 
 const SYMBOL_CCY = { '€': 'EUR', '£': 'GBP', $: 'USD' };
 
-function findMoney(text, decimal) {
+function findMoney(text) {
   const out = [];
   MONEY_RE.lastIndex = 0;
   let m;
   while ((m = MONEY_RE.exec(text)) !== null) {
-    const value = toNumber(m[1], decimal);
+    const trailingMinus = m[2] === '-';
+    let value = parseAmount(m[1]);
     if (value === null) continue;
+    if (trailingMinus && value > 0) value = -value;
     const sym = (m[1].match(/[€£$]/) || [])[0];
-    const ccy = SYMBOL_CCY[sym] || (m[2] && (SYMBOL_CCY[m[2]] || m[2].toUpperCase())) || null;
-    out.push({ value, currency: ccy, start: m.index, end: m.index + m[0].length, raw: m[1].trim() });
+    const ccy = SYMBOL_CCY[sym] || (m[3] && (SYMBOL_CCY[m[3]] || m[3].toUpperCase())) || null;
+    // Offset of the number itself, used to split description from amounts.
+    const start = m.index + m[0].indexOf(m[1]);
+    out.push({ value, currency: ccy, start, end: start + m[1].length, raw: m[1].trim() });
   }
   return out;
 }
@@ -116,7 +158,7 @@ export function parseLines(lines, accountId, { fallbackCurrency = 'EUR' } = {}) 
     const second = takeDate(rest, cfg);
     if (second) rest = second.rest;
 
-    const money = findMoney(rest, cfg.decimal);
+    const money = findMoney(rest);
     if (!money.length) return;
 
     // Trailing numbers are usually [amount, balance]. With one number it is the amount.
@@ -154,13 +196,76 @@ export function parseLines(lines, accountId, { fallbackCurrency = 'EUR' } = {}) 
       confidence,
       rawLine: line,
       lineNo: i,
+      tokens: money,
+      balance: money.length >= 2 ? money[money.length - 1].value : null,
     });
   });
 
+  const recon = reconcileWithBalance(out);
+
   if (!out.length) warnings.push('No se reconoció ninguna línea de movimiento. Revisa el texto extraído o pégalo manualmente.');
+  if (recon.applied) {
+    warnings.push(`Importes contrastados contra la columna de saldo: ${recon.matched}/${recon.checked} cuadran${recon.corrected ? `, ${recon.corrected} corregido(s)` : ''}.`);
+  }
   const lowCount = out.filter((t) => t.confidence === 'low').length;
   if (lowCount) warnings.push(`${lowCount} línea(s) con lectura dudosa — revísalas antes de confirmar.`);
-  return { transactions: out, warnings };
+  return { transactions: out, warnings, reconciliation: recon };
+}
+
+/**
+ * Cross-check each amount against the statement's running balance.
+ *
+ * When a statement carries a balance column, balance[n] - balance[n-1] must equal the
+ * amount of row n. That gives an independent check on the two things most likely to go
+ * wrong: picking the wrong number on the line, and getting the sign backwards. Where the
+ * balance is consistent overall but one row disagrees, the balance wins and the row is
+ * corrected and flagged, since the arithmetic cannot lie about itself.
+ *
+ * Does nothing unless the balance column is coherent enough to be trusted.
+ */
+export function reconcileWithBalance(rows) {
+  const withBal = rows.filter((r) => r.balance !== null);
+  const n = withBal.length;
+  if (n < 4) return { applied: false, reason: 'sin columna de saldo utilizable' };
+
+  // A statement runs oldest-first or newest-first, and that decides which row a given
+  // balance step belongs to. Test both readings and keep whichever explains more rows.
+  const readings = [
+    { order: 'asc',  stepFor: (i) => ({ idx: i,     delta: withBal[i].balance - withBal[i - 1].balance }) },
+    { order: 'desc', stepFor: (i) => ({ idx: i - 1, delta: withBal[i - 1].balance - withBal[i].balance }) },
+  ];
+
+  let best = null;
+  for (const reading of readings) {
+    const steps = [];
+    let matched = 0;
+    for (let i = 1; i < n; i++) {
+      const step = reading.stepFor(i);
+      steps.push(step);
+      if (Math.abs(step.delta - withBal[step.idx].amount) <= 0.02) matched++;
+    }
+    if (!best || matched > best.matched) best = { order: reading.order, matched, steps };
+  }
+
+  const checked = n - 1;
+  const ratio = checked ? best.matched / checked : 0;
+  // Below this the column we took for a balance probably is not one.
+  if (ratio < 0.6) {
+    return { applied: false, checked, matched: best.matched, reason: 'la columna de saldo no es consistente' };
+  }
+
+  let corrected = 0;
+  for (const { idx, delta } of best.steps) {
+    const row = withBal[idx];
+    if (Math.abs(delta - row.amount) <= 0.02) continue;
+    if (!Number.isFinite(delta) || Math.abs(delta) < 0.01) { row.confidence = 'low'; continue; }
+    row.amountBefore = row.amount;
+    row.amount = Number(delta.toFixed(2));
+    row.correctedFromBalance = true;
+    row.confidence = 'low';
+    corrected++;
+  }
+  return { applied: true, checked, matched: best.matched, corrected, order: best.order };
 }
 
 /** Stable identity so re-importing the same statement does not duplicate rows. */
@@ -171,4 +276,4 @@ export function hashTx(tx) {
   return `${tx.date}-${(h >>> 0).toString(36)}`;
 }
 
-export const __test = { takeDate, findMoney, toNumber };
+export const __test = { takeDate, findMoney };

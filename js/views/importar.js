@@ -191,7 +191,10 @@ function reviewRow(t, wrap) {
   tr.append(
     h('td', { class: 'mono' }, t.date),
     h('td', { title: t.rawLine || '' }, h('div', { style: 'max-width:290px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, t.description),
-      t.note ? h('div', { class: 'muted', style: 'font-size:12px' }, t.note) : null),
+      t.note ? h('div', { class: 'muted', style: 'font-size:12px' }, t.note) : null,
+      t.correctedFromBalance
+        ? h('div', { class: 'badge low', style: 'margin-top:3px' }, `corregido desde el saldo (leído ${t.amountBefore})`)
+        : null),
     h('td', {}, accSel),
     h('td', { class: 'num' }, h('div', { class: 'row', style: 'justify-content:flex-end;gap:4px;flex-wrap:nowrap' }, amtInput, ccySel), eurLabel),
     h('td', {}, catSel),
@@ -231,6 +234,8 @@ function commit(wrap) {
     source: t.source,
     confidence: t.confidence,
     ruleIndex: t.ruleIndex,
+    correctedFromBalance: !!t.correctedFromBalance,
+    amountBefore: t.amountBefore,
     rawLine: t.rawLine || '',
     hash: hashTx(t),
   }));

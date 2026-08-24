@@ -3,6 +3,7 @@ import { $, $$ } from './ui.js';
 import renderResumen from './views/resumen.js';
 import renderImportar from './views/importar.js';
 import renderMovimientos from './views/movimientos.js';
+import renderVerificacion from './views/verificacion.js';
 import renderHistorico from './views/historico.js';
 import renderAjustes from './views/ajustes.js';
 
@@ -10,6 +11,7 @@ const ROUTES = {
   resumen: renderResumen,
   importar: renderImportar,
   movimientos: renderMovimientos,
+  verificacion: renderVerificacion,
   historico: renderHistorico,
   ajustes: renderAjustes,
 };

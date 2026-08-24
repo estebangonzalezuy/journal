@@ -64,10 +64,68 @@ same browser each month, or move data with the backup export.
    is automatic. Rows it read with low confidence are marked in amber.
 3. **Confirmar e importar** — rows are committed. Re-importing the same statement is
    safe: rows are de-duplicated by date + account + amount + description.
-4. **Resumen** — the month's totals, category breakdown, fixed vs variable, and balance.
+4. **Verificación** — every number traced back to the statement line it came from, and
+   an Excel export to check the arithmetic yourself. See below.
+5. **Resumen** — the month's totals, category breakdown, fixed vs variable, and balance.
    Fill in the optional account balances and observations.
-5. **Enviar a Notion** — creates a child page under *Finances 26'* laid out like your
+6. **Enviar a Notion** — creates a child page under *Finances 26'* laid out like your
    monthly template.
+
+## Reading amounts correctly
+
+Statements do not agree on number formatting, and getting this wrong silently corrupts
+every total downstream. Rather than assume a convention per bank, each number is read on
+its own shape:
+
+| Written | Read as | Why |
+| --- | --- | --- |
+| `1.234,56` / `1,234.56` | 1234.56 | two separators — the rightmost is the decimal point |
+| `1,000` / `1.000` | 1000 | one separator, exactly 3 digits after → thousands grouping |
+| `1,50` / `1.50` | 1.5 | one separator, 1–2 digits after → decimal point |
+| `1.234.567` | 1234567 | separator repeated → all grouping |
+| `1.234,56-` / `(1.234,56)` | −1234.56 | trailing minus and parentheses both mean negative |
+
+The three-digit rule is what matters: currency decimals are never three digits, so a
+separator followed by exactly three can only be thousands grouping. This is covered by
+unit tests in the parser.
+
+## Checking amounts against the balance column
+
+When a statement has a running balance, the difference between consecutive balances must
+equal the amount of the row between them. The importer uses that as an independent check
+on the two things most likely to go wrong — picking the wrong number on a line, and
+getting the sign backwards — and works out for itself whether the statement runs oldest
+or newest first.
+
+If the balance column is coherent overall (at least 60% of rows agree) but one row
+disagrees, the balance wins: that row's amount is corrected and flagged as *corregido
+desde el saldo*, showing the value originally read so you can judge it. If the column is
+not coherent, nothing is corrected — a bad guess is worse than no guess. The import
+summary tells you how many rows agreed, e.g. `9/9 cuadran`.
+
+## Verifying the numbers
+
+The **Verificación** tab exists because a total you cannot check is a total you cannot
+trust. It shows:
+
+- **Cómo se llega al total** — the arithmetic as a chain: gross spending, minus Juli's
+  half on shared lines, equals your share; then income and balance.
+- **Por categoría** — subtotals with counts that add up to the total shown above.
+- **Movimientos** — every row with each intermediate column visible: original amount,
+  currency, exchange rate, EUR, your percentage, and your share. Tick *Ver la línea
+  original del extracto* to see the raw text each row was parsed from.
+
+**Descargar Excel** produces a three-sheet `.xlsx`:
+
+| Sheet | What it contains |
+| --- | --- |
+| Movimientos | one row per transaction; `Importe EUR` and `Mi parte EUR` are **formulas** (`=D2*F2`, `=G2*H2`), not pasted values |
+| Resumen | category subtotals as `SUMIFS` over the first sheet, totals as `SUM` |
+| Comprobaciones | the sheet's own totals against the figures the web shows, with a difference column that must read 0 |
+
+Because the derived columns are formulas, you can change a rate or a percentage in Excel
+and watch every total move — which is what makes it an audit rather than a screenshot.
+The writer is a small local module (`js/xlsx.js`), so no spreadsheet library is shipped.
 
 ## Rules it applies
 
@@ -125,12 +183,11 @@ backup** reads it back. Worth doing after each month's import.
 - **Scanned PDFs won't work.** Parsing needs a text-layer PDF. Image-only scans are
   detected and reported rather than silently producing nothing; export a text PDF or use
   the paste-text box.
-- **The parsers were built without real statements from your banks.** They were tested
-  against synthetic lines in each bank's format, and the tolerant date/amount scanner
-  handles both European (1.234,56) and Anglo (1,234.56) numbers. Expect to correct some
-  rows on the first real import — that is what the review step is for. If one bank reads
-  badly, the fix is in `js/parsers.js` (`BANKS` config), and sending a sample line makes
-  it a one-line change.
+- **The parsers were built without real statements from your banks.** They are tested
+  against synthetic lines in each bank's format plus unit tests over number formats.
+  Expect to correct some rows on the first real import — that is what the review step and
+  the Verificación tab are for. If one bank reads badly, the fix is in `js/parsers.js`,
+  and sending a sample line makes it a small change.
 - **Wise multi-currency**: statements are per-currency, so set the currency column in the
   review table if a GBP statement is read as EUR.
 
@@ -145,9 +202,11 @@ js/pdftext.js         PDF → text lines (pdf.js)
 js/parsers.js         statement line parsing per bank
 js/categorize.js      rule engine + internal-transfer detection
 js/aggregate.js       monthly totals, category rollups, formatting
+js/audit.js           line-by-line audit rows and the Excel workbook
+js/xlsx.js            minimal .xlsx writer with formula support
 js/notion.js          markdown + Notion blocks + API calls
 js/seed.js            historical months pulled from Notion
-js/views/             resumen · importar · movimientos · historico · ajustes
+js/views/             resumen · importar · movimientos · verificacion · historico · ajustes
 vendor/               pdf.js (vendored, no CDN)
 vercel.json           static hosting config + security headers
 ```
