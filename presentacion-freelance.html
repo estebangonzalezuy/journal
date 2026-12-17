@@ -4,251 +4,311 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cómo arranqué como freelance — Esteban González</title>
-<meta name="claude:search" content="Presentación de nueve slides en español sobre cómo empezar como freelance en motion design desde Uruguay hacia el mercado europeo. Se navega con las flechas del teclado y se pone en pantalla completa con F. Estilo editorial oscuro, títulos condensados y un acento naranja, con espacios para video. Similar a un deck de keynote o charla.">
+<meta name="claude:search" content="Presentación de nueve slides en español sobre cómo empezar como freelance en motion design desde Uruguay hacia el mercado europeo. Se navega con las flechas del teclado y se pone en pantalla completa con F. Estilo editorial sobre papel blanco, como el rediseño del portfolio y la newsletter What the tech: títulos en serif itálica con bordes de tinta y círculos, órbitas dibujadas a mano, un acento verde y espacios para video. Similar a un deck de keynote o charla.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400;1,700&display=swap" rel="stylesheet">
 
 <style>
   /* =========================================================
      AJUSTES RÁPIDOS: colores y tipografías
+     Estética del rediseño del portfolio (What the tech):
+     papel blanco, tinta negra, un solo acento verde.
      ========================================================= */
   :root {
-    --bg:      #0E0E0E;   /* fondo */
-    --text:    #EDEBE6;   /* texto principal */
-    --muted:   #8A8781;   /* texto secundario */
-    --line:    #2A2927;   /* líneas y recuadros */
-    --accent:  #FF5B2E;   /* el único color de acento */
+    --paper:   #FFFFFF;   /* fondo */
+    --paper-2: #FAFAFA;   /* papel de los recuadros y dibujos */
+    --ink:     #000000;   /* títulos y dibujos */
+    --text:    #333333;   /* texto */
+    --muted:   #777777;   /* texto secundario */
+    --orbit:   #8C8C8C;   /* líneas finas de órbita */
+    --line:    #EEEEEE;   /* bordes y divisores */
+    --accent:  #2E7D46;   /* el único color de acento */
 
-    --font-title: "Archivo Narrow", "Arial Narrow", sans-serif;
-    --font-body:  "Inter", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --font-display: "Lora", Georgia, serif;          /* títulos: itálica bold */
+    --font-serif:   "Lora", Georgia, serif;          /* texto corrido */
+    --font-sans:    "Helvetica Neue", Helvetica, Arial, sans-serif;  /* etiquetas */
 
-    --pad: 8vmin;         /* margen de las slides (el "aire") */
+    --base:  3vmin;        /* un solo tamaño para todo el texto */
+    --small: 1.7vmin;      /* nombre, contador y ayuda */
+    --margin: 1.6vw;       /* margen lateral (20 px a 1440) */
+    --video-ratio: 16 / 9; /* 3 / 2 para igualar el hero del portfolio */
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
   html, body {
     width: 100%; height: 100%;
-    background: var(--bg);
+    background: var(--paper);
     color: var(--text);
-    font-family: var(--font-body);
+    font-family: var(--font-serif);
     overflow: hidden;
     -webkit-font-smoothing: antialiased;
   }
 
-  /* ---------- Slides ---------- */
+  /* ---------- Slides: grilla de 24 columnas ----------
+     Columnas 1–6: etiqueta de la sección.
+     Columnas 7 en adelante: contenido.
+     Cortes secos entre slides, sin fundidos. */
   .slide {
     position: absolute; inset: 0;
-    padding: var(--pad) calc(var(--pad) * 1.4);
-    display: flex; flex-direction: column; justify-content: center;
-    opacity: 0; visibility: hidden;
-    transform: translateY(1.5vmin);
-    transition: opacity .5s ease, transform .5s ease, visibility 0s linear .5s;
+    padding: 13vh var(--margin) 11vh;
+    display: none;
+    grid-template-columns: repeat(24, 1fr);
+    column-gap: 1vw;
+    align-content: center;
+    align-items: start;
   }
-  .slide.active {
-    opacity: 1; visibility: visible; transform: none;
-    transition: opacity .5s ease, transform .5s ease, visibility 0s;
-  }
+  .slide.active { display: grid; }
 
-  /* ---------- Tipografía ---------- */
-  .kicker {
-    font-family: var(--font-body);
-    font-size: 1.6vmin;
-    letter-spacing: .18em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 3vmin;
+  .label {
+    grid-column: 1 / 7;
+    grid-row: 1;
+    font-family: var(--font-sans);
+    font-size: var(--base);
+    line-height: 1.3;
+    color: var(--ink);
+    padding-top: 1.4vmin;
+    display: flex; align-items: center; gap: .5em;
   }
-  h1, h2 {
-    font-family: var(--font-title);
-    font-weight: 600;
-    line-height: .95;
+  .body { grid-column: 7 / 22; grid-row: 1; }
+  .body.narrow { grid-column: 7 / 19; }
+
+  /* ---------- Títulos hechos a mano ----------
+     Serif itálica bold, comprimida, con borde de tinta
+     que tiembla y círculos huecos alrededor (los pone el script). */
+  .title {
+    position: relative;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: .92;
     letter-spacing: -.01em;
+    margin-bottom: 6vmin;
   }
-  h1 { font-size: 11vmin; max-width: 16ch; }
-  h2 { font-size: 7.5vmin; max-width: 18ch; margin-bottom: 6vmin; }
+  .title .t-text {
+    position: relative; z-index: 1;
+    display: block;
+    transform: scaleX(.88);
+    transform-origin: left center;
+    filter: url(#ink);
+  }
+  .title .t-dots { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .title .t-dots i {
+    position: absolute; border-radius: 50%;
+    background: var(--paper); border: max(1px, .14vmin) solid var(--ink);
+  }
+  h1.title { font-size: 12vmin; max-width: 17ch; }
+  h2.title { font-size: 9vmin;  max-width: 18ch; }
+  .title .accent { color: var(--accent); }
+
+  /* ---------- Texto ---------- */
+  p, li { font-size: var(--base); line-height: 1.4; }
+  .muted { color: var(--muted); }
+  b { font-family: var(--font-sans); font-weight: 700; color: var(--ink); }
   .accent { color: var(--accent); }
 
-  p, li { font-size: 3vmin; line-height: 1.4; }
-  .muted { color: var(--muted); }
-
-  /* Listas: una idea por renglón */
-  ul.points { list-style: none; display: flex; flex-direction: column; gap: 3.6vmin; max-width: 62ch; }
-  ul.points li { position: relative; padding-left: 5vmin; }
-  ul.points li::before {
-    content: counter(item, decimal-leading-zero);
-    counter-increment: item;
-    position: absolute; left: 0; top: .9vmin;
-    font-family: var(--font-title);
-    font-size: 2vmin;
-    color: var(--accent);
+  /* Filas: número (o año) a la izquierda, texto a la derecha */
+  .rows { list-style: none; display: flex; flex-direction: column; gap: 3.4vmin; }
+  .rows li { display: grid; grid-template-columns: 13% 1fr; column-gap: 1vw; max-width: 60ch; }
+  .rows .meta { font-family: var(--font-sans); color: var(--ink); opacity: .5; padding-top: .1em; }
+  .quote {
+    display: block; margin-top: 1.4vmin; padding-left: 1.2em;
+    font-style: italic; color: var(--ink);
   }
-  ul.points { counter-reset: item; }
-  .quote { font-style: normal; color: var(--text); border-left: 2px solid var(--accent); padding-left: 2vmin; display: inline-block; margin-top: 1.2vmin; }
+
+  /* Marca chica al lado de la etiqueta: círculo hueco con una letra */
+  .mark {
+    flex: none;
+    width: 1.35em; height: 1.35em; border-radius: 50%;
+    border: max(1px, .14vmin) solid var(--ink);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: .8em; font-style: italic; font-weight: 300;
+  }
 
   /* ---------- Portada ---------- */
-  .cover { justify-content: space-between; }
-  .cover .bottom { display: flex; justify-content: space-between; align-items: flex-end; }
-  .cover .name { font-family: var(--font-title); font-size: 3.4vmin; font-weight: 500; }
-  .cover .name span { display: block; font-family: var(--font-body); font-size: 1.8vmin; color: var(--muted); margin-top: .8vmin; }
-  .rule { width: 8vmin; height: 2px; background: var(--accent); }
-
-  /* ---------- Layout en dos columnas (texto + video) ---------- */
-  .split { display: grid; grid-template-columns: 1fr 1.5fr; gap: 6vmin; align-items: center; height: 100%; }
+  .cover .body { grid-column: 7 / 23; }
+  .cover h1.title { margin-bottom: 7vmin; }
+  .cover .orbit { grid-column: 17 / 25; grid-row: 1; align-self: start; margin-top: -10vh; }
 
   /* ---------- Video con recuadro de reserva ---------- */
   .video-box {
     position: relative;
     width: 100%;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: var(--video-ratio);
     border: 1px solid var(--line);
-    background: #141413;
+    border-radius: .5vmin;
+    background-color: var(--paper-2);
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 2.4vmin 2.4vmin;
     overflow: hidden;
   }
   .video-box video {
     position: absolute; inset: 0; width: 100%; height: 100%;
     object-fit: cover;
     opacity: 0;                 /* se muestra solo si el archivo carga */
-    transition: opacity .4s ease;
   }
   .video-box.loaded video { opacity: 1; }
   .video-box .placeholder {
     position: absolute; inset: 0;
     display: flex; align-items: center; justify-content: center;
-    font-family: var(--font-title);
-    font-size: 2.4vmin; letter-spacing: .12em;
+    font-family: var(--font-sans);
+    font-size: var(--small); letter-spacing: .08em;
     color: var(--muted);
   }
   .video-box.loaded .placeholder { display: none; }
+  .caption { margin-top: 1.6vmin; color: var(--ink); }
+  .caption .muted { margin-left: .4em; }
 
-  /* ---------- Línea de tiempo ---------- */
-  .timeline { list-style: none; position: relative; display: flex; flex-direction: column; gap: 3vmin; padding-left: 4vmin; }
-  .timeline::before { content: ""; position: absolute; left: .5vmin; top: 1vmin; bottom: 1vmin; width: 1px; background: var(--line); }
-  .timeline li { position: relative; }
-  .timeline li::before {
-    content: ""; position: absolute; left: -4vmin; top: 1vmin;
-    width: 1.1vmin; height: 1.1vmin; border-radius: 50%;
-    background: var(--bg); border: 1px solid var(--accent);
-  }
-  .timeline li:last-child::before { background: var(--accent); }
-  .timeline .year { font-family: var(--font-title); font-size: 2vmin; color: var(--accent); display: block; }
-  .timeline .what { font-size: 2.6vmin; }
+  .slide.reel h2.title { margin-bottom: 4vmin; }
+
+  /* Recorrido: lista a la izquierda, video a la derecha */
+  .journey { grid-column: 7 / 24; grid-row: 1; }
+  .journey .cols { display: grid; grid-template-columns: 1fr 1.25fr; gap: 3vw; align-items: start; }
+  .journey h2.title { max-width: 24ch; margin-bottom: 5vmin; }
+  .journey .rows { gap: 2.4vmin; }
+  .journey .rows li { grid-template-columns: 22% 1fr; }
+
+  /* ---------- Dibujos chicos (solo detalles) ---------- */
+  .doodle { grid-row: 1; align-self: center; }
+  .doodle svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .doodle.stack { grid-column: 19 / 24; }
+  .doodle.map   { grid-column: 20 / 24; }
+  .orbit svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .orbit text { font-family: var(--font-sans); font-style: italic; font-weight: 300; }
 
   /* ---------- Cierre ---------- */
-  .closing h1 { font-size: 10vmin; max-width: 18ch; }
-  .contacts { display: flex; gap: 6vmin; margin-top: 8vmin; }
-  .contacts p { font-size: 2.2vmin; }
-  .contacts .label { font-size: 1.5vmin; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .6vmin; }
+  .closing h1.title { font-size: 10vmin; max-width: 19ch; margin-bottom: 6vmin; }
+  .link { color: var(--accent); text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px; }
 
-  /* ---------- Número de slide y ayuda ---------- */
-  #counter {
-    position: fixed; right: 3vmin; bottom: 2.6vmin;
-    font-family: var(--font-title); font-size: 1.7vmin;
-    color: var(--muted); letter-spacing: .08em;
-    z-index: 10;
+  /* ---------- Nombre, número de slide y ayuda ---------- */
+  #name, #counter, #hint {
+    position: fixed; z-index: 10;
+    font-family: var(--font-sans); font-size: var(--small);
   }
-  #hint {
-    position: fixed; left: 3vmin; bottom: 2.6vmin;
-    font-size: 1.4vmin; color: var(--muted);
-    opacity: .7; transition: opacity 1s ease; z-index: 10;
-  }
+  #name    { left: var(--margin); top: 3vh; color: var(--ink); }
+  #counter { right: var(--margin); bottom: 3vh; color: var(--muted); letter-spacing: .04em; }
+  #hint    { left: var(--margin); bottom: 3vh; color: var(--muted); transition: opacity 1s ease; }
   #hint.hide { opacity: 0; }
   body.no-cursor { cursor: none; }
 </style>
 </head>
 <body>
 
+<!-- Filtro de tinta para los títulos: bordes rugosos que tiemblan -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="ink" x="-5%" y="-10%" width="110%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="1" result="noise">
+      <animate attributeName="seed" values="1;4;7;10" dur="0.48s" calcMode="discrete" repeatCount="indefinite"/>
+    </feTurbulence>
+    <feDisplacementMap id="ink-amount" in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<div id="name">Esteban González</div>
+
 <!-- =========================================================
      SLIDES
      Cada slide es un <section class="slide">.
      El orden en el código es el orden de la presentación.
+     Los títulos llevan <span class="t-text">; los círculos se agregan solos.
      ========================================================= -->
 
 
 <!-- ======================= SLIDE 1 · PORTADA ======================= -->
 <section class="slide cover">
-  <div class="kicker">Charla con Lucía</div>
-  <h1>Cómo arranqué como freelance <span class="accent">(y qué haría antes)</span></h1>
-  <div class="bottom">
-    <div class="name">Esteban González<span>Motion designer · Barcelona</span></div>
-    <div class="rule"></div>
+  <div class="label">Charla con Lucía</div>
+  <div class="body">
+    <h1 class="title"><span class="t-text">Cómo arranqué como freelance <span class="accent">(y&nbsp;qué haría antes)</span></span></h1>
+    <ul class="rows">
+      <li><span class="meta">De</span><span>Esteban González</span></li>
+      <li><span class="meta">Desde</span><span>Motion designer · Barcelona</span></li>
+    </ul>
   </div>
+  <!-- Órbita: las letras de los círculos se cambian en data-letters -->
+  <div class="orbit" data-letters="H O L A" aria-hidden="true"></div>
 </section>
 
 
 <!-- ======================= SLIDE 2 · MI PRIMER REEL ======================= -->
-<section class="slide">
-  <div class="split">
-    <div>
-      <div class="kicker">01 · El comienzo</div>
-      <h2>Mi primer reel</h2>
-      <!-- Línea de contexto editable -->
-      <p class="muted">Año, contexto, qué quería mostrar.</p>
-    </div>
+<section class="slide reel">
+  <div class="label">El comienzo</div>
+  <div class="body narrow">
+    <h2 class="title"><span class="t-text">Mi primer reel</span></h2>
     <div class="video-box">
       <video src="videos/primer-reel.mp4" autoplay muted loop playsinline></video>
       <div class="placeholder">VIDEO: primer-reel.mp4</div>
     </div>
+    <!-- Línea de contexto editable -->
+    <p class="caption">Mi primer reel.<span class="muted">Año, contexto, qué quería mostrar.</span></p>
   </div>
 </section>
 
 
 <!-- ======================= SLIDE 3 · LO QUE ME FUNCIONÓ ======================= -->
 <section class="slide">
-  <div class="kicker">02 · Al principio</div>
-  <h2>Lo que me funcionó</h2>
-  <ul class="points">
-    <li>Una tarea fija de contacto: publicar en LinkedIn todos los días.</li>
-    <li>Arrancar con un proyecto propio: empezás con un interés real.</li>
-  </ul>
+  <div class="label"><span class="mark" aria-hidden="true">A</span>Al principio</div>
+  <div class="body">
+    <h2 class="title"><span class="t-text">Lo que me funcionó</span></h2>
+    <ul class="rows">
+      <li><span class="meta">01</span><span><b>Una tarea fija de contacto.</b> Publicar en LinkedIn todos los días.</span></li>
+      <li><span class="meta">02</span><span><b>Arrancar con un proyecto propio.</b> Empezás con un interés real.</span></li>
+    </ul>
+  </div>
 </section>
 
 
 <!-- ======================= SLIDE 4 · LO QUE HARÍA ANTES ======================= -->
 <section class="slide">
-  <div class="kicker">03 · Con lo que sé hoy</div>
-  <h2>Lo que haría antes</h2>
-  <ul class="points">
-    <li>Mostrarme como alguien activo, no como “freelance disponible”.</li>
-    <li>Que te vean y te escriban. Y escribirle vos a la gente.</li>
-  </ul>
+  <div class="label"><span class="mark" aria-hidden="true">H</span>Con lo que sé hoy</div>
+  <div class="body">
+    <h2 class="title"><span class="t-text">Lo que haría antes</span></h2>
+    <ul class="rows">
+      <li><span class="meta">01</span><span>Mostrarme como alguien <b>activo</b>, no como “freelance disponible”.</span></li>
+      <li><span class="meta">02</span><span>Que te vean y te escriban. Y escribirle vos a la gente.</span></li>
+    </ul>
+  </div>
 </section>
 
 
 <!-- ======================= SLIDE 5 · A QUIÉN ESCRIBIRLE ======================= -->
 <section class="slide">
-  <div class="kicker">04 · Contacto</div>
-  <h2>A quién escribirle</h2>
-  <ul class="points">
-    <li>
-      Estudios y productoras: al <span class="accent">productor</span>.<br>
-      <span class="quote">“Soy freelance y tengo disponibilidad el mes que viene.”</span>
-    </li>
-    <li>Los productores valoran la disponibilidad. Los directores creativos, no tanto.</li>
-  </ul>
+  <div class="label"><span class="mark" aria-hidden="true">P</span>Contacto</div>
+  <div class="body">
+    <h2 class="title"><span class="t-text">A quién escribirle</span></h2>
+    <ul class="rows">
+      <li><span class="meta">01</span><span>
+        Estudios y productoras: al <b>productor</b>.
+        <span class="quote">“Soy freelance y tengo disponibilidad el mes que viene.”</span>
+      </span></li>
+      <li><span class="meta">02</span><span>Los productores valoran la disponibilidad. Los directores creativos, no tanto.</span></li>
+    </ul>
+  </div>
 </section>
 
 
 <!-- ======================= SLIDE 6 · MI RECORRIDO ======================= -->
 <section class="slide">
-  <div class="split">
-    <div>
-      <div class="kicker">05 · Recorrido</div>
-      <h2 style="margin-bottom:4vmin">Proyecto a proyecto, <span class="accent">corrigiendo el rumbo</span></h2>
+  <div class="label"><span class="mark" aria-hidden="true">R</span>Recorrido</div>
+  <div class="journey">
+    <h2 class="title"><span class="t-text">Proyecto a proyecto, <span class="accent">corrigiendo el rumbo</span></span></h2>
+    <div class="cols">
       <!-- Hitos: editá año y texto. Agregá o borrá <li> según necesites. -->
-      <ul class="timeline">
-        <li><span class="year">20XX</span><span class="what">Primer trabajo freelance en Uruguay</span></li>
-        <li><span class="year">20XX</span><span class="what">Proyecto propio</span></li>
-        <li><span class="year">20XX</span><span class="what">Llegada a Barcelona</span></li>
-        <li><span class="year">20XX</span><span class="what">Primer cliente europeo</span></li>
-        <li><span class="year">Hoy</span><span class="what">Hito actual</span></li>
+      <ul class="rows">
+        <li><span class="meta">20XX</span><span>Primer trabajo freelance en Uruguay</span></li>
+        <li><span class="meta">20XX</span><span>Proyecto propio</span></li>
+        <li><span class="meta">20XX</span><span>Llegada a Barcelona</span></li>
+        <li><span class="meta">20XX</span><span>Primer cliente europeo</span></li>
+        <li><span class="meta">Hoy</span><span>Hito actual</span></li>
       </ul>
-    </div>
-    <div class="video-box">
-      <video src="videos/recorrido.mp4" autoplay muted loop playsinline></video>
-      <div class="placeholder">VIDEO: recorrido.mp4</div>
+      <div class="video-box">
+        <video src="videos/recorrido.mp4" autoplay muted loop playsinline></video>
+        <div class="placeholder">VIDEO: recorrido.mp4</div>
+      </div>
     </div>
   </div>
 </section>
@@ -256,39 +316,91 @@
 
 <!-- ======================= SLIDE 7 · EL PORTFOLIO ======================= -->
 <section class="slide">
-  <div class="kicker">06 · Portfolio</div>
-  <h2>El portfolio</h2>
-  <ul class="points">
-    <li>Siempre actualizado.</li>
-    <li>Con los proyectos que <span class="accent">querés hacer</span>, no solo los que te tocaron.</li>
-  </ul>
+  <div class="label">Portfolio</div>
+  <div class="body narrow">
+    <h2 class="title"><span class="t-text">El portfolio</span></h2>
+    <ul class="rows">
+      <li><span class="meta">01</span><span>Siempre actualizado.</span></li>
+      <li><span class="meta">02</span><span>Con los proyectos que <span class="accent">querés hacer</span>, no solo los que te tocaron.</span></li>
+    </ul>
+  </div>
+  <!-- Dibujo: pila isométrica de proyectos -->
+  <div class="doodle stack" aria-hidden="true">
+    <svg viewBox="0 0 420 260" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round">
+      <g stroke="#8C8C8C" stroke-dasharray="4 5" stroke-width="1.2">
+        <path d="M30 175 V75 M150 230 V130 M270 175 V75"/>
+      </g>
+      <path d="M150 120 L270 175 L150 230 L30 175 Z" fill="#fff"/>
+      <path d="M150 70 L270 125 L150 180 L30 125 Z" fill="#fff"/>
+      <path d="M150 20 L270 75 L150 130 L30 75 Z" fill="#fff"/>
+      <g stroke-width="1.2">
+        <path d="M100 66 L170 98 M88 76 L150 104 M118 62 L178 90"/>
+      </g>
+      <circle cx="160" cy="62" r="9" fill="#fff"/>
+      <g stroke-width="1.2">
+        <path d="M270 75 H330 M270 125 H330 M270 175 H330"/>
+      </g>
+      <g fill="#000" stroke="none" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-style="italic" font-size="17">
+        <text x="338" y="80">#03</text>
+        <text x="338" y="130">#02</text>
+        <text x="338" y="180">#01</text>
+      </g>
+    </svg>
+  </div>
 </section>
 
 
 <!-- ======================= SLIDE 8 · LA PLATA ======================= -->
 <section class="slide">
-  <div class="kicker">07 · Dinero</div>
-  <h2>La plata</h2>
-  <ul class="points">
-    <li>Tener un fondo de reserva.</li>
-    <li>Si estás en otro país, es normal que te quieran ajustar el presupuesto.</li>
-    <li>Si me voy dos meses a Argentina, cobro lo mismo. La tarifa no depende de dónde estoy.</li>
-    <li>La tarifa se defiende mejor con trabajo. <span class="accent">Es un círculo.</span></li>
-  </ul>
+  <div class="label">Dinero</div>
+  <div class="body" style="grid-column: 7 / 19">
+    <h2 class="title"><span class="t-text">La plata</span></h2>
+    <ul class="rows">
+      <li><span class="meta">01</span><span>Tener un <b>fondo de reserva</b>.</span></li>
+      <li><span class="meta">02</span><span>Si estás en otro país, es normal que te quieran ajustar el presupuesto.</span></li>
+      <li><span class="meta">03</span><span>Si me voy dos meses a Argentina, cobro lo mismo. La tarifa no depende de dónde estoy.</span></li>
+      <li><span class="meta">04</span><span>La tarifa se defiende mejor con trabajo. <span class="accent">Es un círculo.</span></span></li>
+    </ul>
+  </div>
+  <!-- Dibujo: mapa con un pin y sombra punteada -->
+  <div class="doodle map" aria-hidden="true">
+    <svg viewBox="0 0 260 230" fill="none" stroke="#000" stroke-width="1.5" stroke-linejoin="round">
+      <rect x="10" y="10" width="240" height="170" rx="22" fill="#FAFAFA"/>
+      <g stroke-width="1.2">
+        <path d="M30 28 L86 26 L88 62 L32 66 Z"/>
+        <path d="M100 26 L150 28 L146 58 L98 60 Z"/>
+        <path d="M164 28 L230 30 L228 70 L160 66 Z"/>
+        <path d="M30 80 L70 78 L74 120 L28 124 Z"/>
+        <path d="M84 74 L140 72 L136 104 L86 108 Z"/>
+        <path d="M154 82 L228 86 L226 118 L150 114 Z"/>
+        <path d="M28 138 L96 134 L94 162 L30 164 Z"/>
+        <path d="M108 122 L158 126 L156 164 L110 162 Z"/>
+        <path d="M172 130 L230 132 L228 162 L170 164 Z"/>
+      </g>
+      <g id="map-stipple" fill="#000" stroke="none"></g>
+      <path d="M130 118 C112 98 112 70 130 70 C148 70 148 98 130 118 Z" fill="#fff" stroke-width="1.8"/>
+      <circle cx="130" cy="86" r="6" fill="#fff"/>
+      <path d="M144 80 L196 58" stroke-width="1.2"/>
+      <circle cx="210" cy="52" r="15" fill="#fff"/>
+      <text x="210" y="57.5" text-anchor="middle" fill="#000" stroke="none" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-style="italic" font-size="14">AR</text>
+    </svg>
+  </div>
 </section>
 
 
 <!-- ======================= SLIDE 9 · CIERRE ======================= -->
 <section class="slide closing">
-  <div class="kicker">Gracias</div>
-  <!-- Frase de cierre editable -->
-  <h1>Se puede. <span class="accent">Empezá a mostrarte antes de estar lista.</span></h1>
-  <!-- Contactos: reemplazá los placeholders -->
-  <div class="contacts">
-    <p><span class="label">Web</span>tusitio.com</p>
-    <p><span class="label">Email</span>tu@email.com</p>
-    <p><span class="label">LinkedIn</span>/in/tu-usuario</p>
-    <p><span class="label">Instagram</span>@tu-usuario</p>
+  <div class="label">Gracias</div>
+  <div class="body">
+    <!-- Frase de cierre editable -->
+    <h1 class="title"><span class="t-text">Se puede. <span class="accent">Empezá a mostrarte antes de estar lista.</span></span></h1>
+    <!-- Contactos: el de Instagram todavía es un placeholder -->
+    <ul class="rows">
+      <li><span class="meta">Web</span><span class="link">estebangonzalez.co</span></li>
+      <li><span class="meta">Email</span><span class="link">hey@estebangonzalez.co</span></li>
+      <li><span class="meta">LinkedIn</span><span class="link">/in/estebangonzalezuy</span></li>
+      <li><span class="meta">Instagram</span><span class="link">@tu-usuario</span></li>
+    </ul>
   </div>
 </section>
 
@@ -300,27 +412,27 @@
      de la lista de slides de arriba. El número de slide se actualiza solo.
 
 <section class="slide">
-  <div class="kicker">00 · Sección</div>
-  <h2>Título de la slide</h2>
-  <ul class="points">
-    <li>Primera idea.</li>
-    <li>Segunda idea.</li>
-  </ul>
+  <div class="label">Sección</div>
+  <div class="body">
+    <h2 class="title"><span class="t-text">Título de la slide</span></h2>
+    <ul class="rows">
+      <li><span class="meta">01</span><span>Primera idea.</span></li>
+      <li><span class="meta">02</span><span>Segunda idea.</span></li>
+    </ul>
+  </div>
 </section>
 
-     Variante con video (texto a la izquierda, video a la derecha):
+     Variante con video (título arriba, video abajo con una línea de contexto):
 
-<section class="slide">
-  <div class="split">
-    <div>
-      <div class="kicker">00 · Sección</div>
-      <h2>Título</h2>
-      <p class="muted">Una línea de contexto.</p>
-    </div>
+<section class="slide reel">
+  <div class="label">Sección</div>
+  <div class="body narrow">
+    <h2 class="title"><span class="t-text">Título</span></h2>
     <div class="video-box">
       <video src="videos/nombre-del-video.mp4" autoplay muted loop playsinline></video>
       <div class="placeholder">VIDEO: nombre-del-video.mp4</div>
     </div>
+    <p class="caption">Una línea de contexto.</p>
   </div>
 </section>
 
@@ -334,6 +446,7 @@
   const slides  = Array.from(document.querySelectorAll('.slide'));
   const counter = document.getElementById('counter');
   const hint    = document.getElementById('hint');
+  const still   = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let current = 0;
 
   const pad = n => String(n).padStart(2, '0');
@@ -349,6 +462,7 @@
       v.currentTime = 0;
       const p = v.play(); if (p) p.catch(() => {});
     });
+    decorateTitles(slides[current]);
   }
 
   function toggleFullscreen() {
@@ -388,6 +502,119 @@
   });
 
   setTimeout(() => hint.classList.add('hide'), 5000);
+
+  /* ---------- Números al azar, pero fijos (los dibujos salen siempre igual) ---------- */
+  function rng(seed) {
+    return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  }
+
+  /* ---------- Títulos: círculos huecos alrededor de las letras ---------- */
+  function decorateTitles(scope) {
+    scope.querySelectorAll('.title').forEach((title, n) => {
+      const text = title.querySelector('.t-text');
+      let dots = title.querySelector('.t-dots');
+      if (!dots) { dots = document.createElement('span'); dots.className = 't-dots'; title.prepend(dots); }
+      dots.innerHTML = '';
+      const box = title.getBoundingClientRect();
+      if (!box.width) return;
+      const size = parseFloat(getComputedStyle(title).fontSize);
+      const rand = rng(97 + n * 31 + slides.indexOf(title.closest('.slide')) * 7);
+      const walker = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        for (let i = 0; i < node.length; i++) {
+          if (/\s/.test(node.data[i])) continue;
+          range.setStart(node, i); range.setEnd(node, i + 1);
+          const r = range.getBoundingClientRect();
+          const count = rand() < .55 ? 1 : (rand() < .35 ? 2 : 0);
+          for (let k = 0; k < count; k++) {
+            const d = size * (.2 + rand() * .1);
+            const top = rand() < .5;
+            const x = r.left - box.left + rand() * r.width - d / 2;
+            const y = (top ? r.top + r.height * (.18 + rand() * .15) : r.bottom - r.height * (.18 + rand() * .15)) - box.top - d / 2;
+            const dot = document.createElement('i');
+            dot.style.cssText = `left:${x}px;top:${y}px;width:${d}px;height:${d}px`;
+            dots.appendChild(dot);
+          }
+        }
+      }
+    });
+    // El borde de tinta se ajusta al tamaño de la pantalla
+    document.getElementById('ink-amount').setAttribute('scale', Math.max(3, window.innerHeight / 180));
+  }
+
+  /* ---------- Órbitas con letras que giran despacio ---------- */
+  const NS = 'http://www.w3.org/2000/svg';
+  const orbits = [];
+  document.querySelectorAll('.orbit').forEach((holder, o) => {
+    const letters = (holder.dataset.letters || '').split(' ').filter(Boolean);
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 720 150');
+    const paths = [
+      { rx: 330, ry: 42, rot: -5, speed: .05 },
+      { rx: 300, ry: 34, rot: 6,  speed: -.04 },
+    ];
+    paths.forEach(p => {
+      const e = document.createElementNS(NS, 'ellipse');
+      e.setAttribute('cx', 360); e.setAttribute('cy', 75);
+      e.setAttribute('rx', p.rx); e.setAttribute('ry', p.ry);
+      e.setAttribute('transform', `rotate(${p.rot} 360 75)`);
+      e.setAttribute('fill', 'none'); e.setAttribute('stroke', '#8C8C8C'); e.setAttribute('stroke-width', 1.5);
+      svg.appendChild(e);
+    });
+    const items = [...letters, '', ''].map((ch, i, all) => {
+      const g = document.createElementNS(NS, 'g');
+      const c = document.createElementNS(NS, 'circle');
+      c.setAttribute('r', 18); c.setAttribute('fill', '#fff');
+      c.setAttribute('stroke', '#000'); c.setAttribute('stroke-width', 1.5);
+      g.appendChild(c);
+      if (ch) {
+        const t = document.createElementNS(NS, 'text');
+        t.setAttribute('text-anchor', 'middle'); t.setAttribute('y', 8);
+        t.setAttribute('font-size', 23); t.textContent = ch;
+        g.appendChild(t);
+      }
+      svg.appendChild(g);
+      return { g, path: paths[i % 2], t: (i / all.length) * Math.PI * 2 + o };
+    });
+    holder.appendChild(svg);
+    orbits.push(items);
+  });
+
+  function placeOrbits(dt) {
+    orbits.flat().forEach(it => {
+      it.t += it.path.speed * dt;
+      const a = it.path.rot * Math.PI / 180;
+      const x0 = it.path.rx * Math.cos(it.t), y0 = it.path.ry * Math.sin(it.t);
+      const x = 360 + x0 * Math.cos(a) - y0 * Math.sin(a);
+      const y = 75 + x0 * Math.sin(a) + y0 * Math.cos(a);
+      it.g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+    });
+  }
+  let last = performance.now();
+  placeOrbits(0);
+  if (!still) requestAnimationFrame(function tick(now) {
+    placeOrbits(Math.min(.1, (now - last) / 1000)); last = now;
+    requestAnimationFrame(tick);
+  });
+
+  /* ---------- Sombra punteada del pin en el mapa ---------- */
+  (() => {
+    const g = document.getElementById('map-stipple');
+    const rand = rng(11);
+    for (let i = 0; i < 140; i++) {
+      const a = rand() * Math.PI * 2, r = Math.sqrt(rand());
+      const dot = document.createElementNS(NS, 'circle');
+      dot.setAttribute('cx', (138 + Math.cos(a) * r * 26).toFixed(1));
+      dot.setAttribute('cy', (121 + Math.sin(a) * r * 7).toFixed(1));
+      dot.setAttribute('r', (.6 + rand() * .9).toFixed(2));
+      g.appendChild(dot);
+    }
+  })();
+
+  window.addEventListener('resize', () => decorateTitles(slides[current]));
+  document.fonts?.ready.then(() => decorateTitles(slides[current]));
 
   // Arranca en la slide del hash (#3) o en la primera
   show((parseInt(location.hash.slice(1), 10) || 1) - 1);
