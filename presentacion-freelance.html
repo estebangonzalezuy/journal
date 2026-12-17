@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cómo arranqué como freelance — Esteban González</title>
-<meta name="claude:search" content="Presentación editable en español sobre cómo empezar como freelance en motion design desde Uruguay hacia el mercado europeo. Se navega con las flechas y se edita en el navegador con la tecla E: textos, videos y slides nuevas. Estilo editorial sobre papel blanco, como el rediseño del portfolio y la newsletter What the tech: títulos en serif itálica con un leve pixelado, órbitas dibujadas a mano y un acento verde. Similar a un deck de keynote o charla.">
+<meta name="claude:search" content="Presentación editable en español sobre cómo empezar como freelance en motion design desde Uruguay hacia el mercado europeo. Se navega con las flechas y se edita en el navegador con la tecla E: textos, videos y slides nuevas. Estilo editorial sobre papel blanco, como el rediseño del portfolio y la newsletter What the tech: títulos en serif itálica con círculos huecos, órbitas dibujadas a mano y un acento verde. Similar a un deck de keynote o charla.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -76,8 +76,8 @@
   .body.narrow { grid-column: 7 / 19; }
 
   /* ---------- Títulos ----------
-     Serif itálica bold, comprimida, con el pixelado de Motion, Now
-     al 15% y círculos huecos alrededor (los pone el script). */
+     Serif itálica bold, comprimida, texto limpio,
+     con círculos huecos alrededor (los pone el script). */
   .title {
     position: relative;
     font-family: var(--font-display);
@@ -93,13 +93,6 @@
     display: block;
     transform: scaleX(.88);
     transform-origin: left center;
-    filter: url(#pix0);
-    animation: pix-cycle .75s step-end infinite;
-  }
-  @keyframes pix-cycle {
-    0%      { filter: url(#pix0); }
-    33.333% { filter: url(#pix1); }
-    66.667% { filter: url(#pix2); }
   }
   .title .t-dots { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
   .title .t-dots i {
@@ -209,10 +202,6 @@
   body.moving #editBtn { opacity: 1; }
   body.no-cursor { cursor: none; }
 
-  @media (prefers-reduced-motion: reduce) {
-    .title .t-text { animation: none; }
-  }
-
   /* =========================================================
      MODO EDICIÓN (tecla E)
      ========================================================= */
@@ -238,7 +227,6 @@
 
   body.editing [contenteditable] { outline: 1px dashed rgba(46,125,70,.45); outline-offset: .5vmin; cursor: text; }
   body.editing [contenteditable]:focus { outline: 1px solid var(--accent); }
-  body.editing .title .t-text { animation: none; filter: none; }
 
   .media-edit {
     position: absolute; left: 1.2vmin; right: 1.2vmin; bottom: 1.2vmin; z-index: 2;
@@ -260,45 +248,6 @@
 </style>
 </head>
 <body>
-
-<!-- Pixelado de Motion, Now al 15%: la letra se muestrea en una grilla de
-     puntos que crecen como cuadraditos, y ese resultado se suma al 15%
-     sobre la letra limpia. Sin ruido. Tres fases de grilla que se alternan. -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <filter id="pix0" x="-6%" y="-10%" width="112%" height="120%" color-interpolation-filters="sRGB">
-    <feFlood x="0" y="0" width="1" height="1" flood-color="#000" result="dot"/>
-    <feOffset in="dot" x="0" y="0" width="4" height="4" result="cell"/>
-    <feTile in="cell" result="grid"/>
-    <feComposite in="SourceGraphic" in2="grid" operator="in" result="dots"/>
-    <feMorphology in="dots" operator="dilate" radius="2" result="blocks"/>
-    <feGaussianBlur in="blocks" stdDeviation="1.2" result="soft"/>
-    <feComponentTransfer in="soft" result="pix"><feFuncA type="linear" slope="8" intercept="-2.8"/></feComponentTransfer>
-    <feComponentTransfer in="pix" result="pix15"><feFuncA type="linear" slope="0.15"/></feComponentTransfer>
-    <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="pix15"/></feMerge>
-  </filter>
-  <filter id="pix1" x="-6%" y="-10%" width="112%" height="120%" color-interpolation-filters="sRGB">
-    <feFlood x="2" y="1" width="1" height="1" flood-color="#000" result="dot"/>
-    <feOffset in="dot" x="2" y="1" width="4" height="4" result="cell"/>
-    <feTile in="cell" result="grid"/>
-    <feComposite in="SourceGraphic" in2="grid" operator="in" result="dots"/>
-    <feMorphology in="dots" operator="dilate" radius="2" result="blocks"/>
-    <feGaussianBlur in="blocks" stdDeviation="1.2" result="soft"/>
-    <feComponentTransfer in="soft" result="pix"><feFuncA type="linear" slope="8" intercept="-2.8"/></feComponentTransfer>
-    <feComponentTransfer in="pix" result="pix15"><feFuncA type="linear" slope="0.15"/></feComponentTransfer>
-    <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="pix15"/></feMerge>
-  </filter>
-  <filter id="pix2" x="-6%" y="-10%" width="112%" height="120%" color-interpolation-filters="sRGB">
-    <feFlood x="1" y="3" width="1" height="1" flood-color="#000" result="dot"/>
-    <feOffset in="dot" x="1" y="3" width="4" height="4" result="cell"/>
-    <feTile in="cell" result="grid"/>
-    <feComposite in="SourceGraphic" in2="grid" operator="in" result="dots"/>
-    <feMorphology in="dots" operator="dilate" radius="2" result="blocks"/>
-    <feGaussianBlur in="blocks" stdDeviation="1.2" result="soft"/>
-    <feComponentTransfer in="soft" result="pix"><feFuncA type="linear" slope="8" intercept="-2.8"/></feComponentTransfer>
-    <feComponentTransfer in="pix" result="pix15"><feFuncA type="linear" slope="0.15"/></feComponentTransfer>
-    <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="pix15"/></feMerge>
-  </filter>
-</svg>
 
 <div id="name">Esteban González</div>
 
