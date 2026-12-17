@@ -172,7 +172,6 @@
   /* ---------- Dibujos chicos (solo detalles) ---------- */
   .doodle { grid-row: 1; align-self: center; }
   .doodle svg { width: 100%; height: auto; display: block; overflow: visible; }
-  .doodle.stack { grid-column: 19 / 24; }
   .doodle.map   { grid-column: 20 / 24; }
   .orbit svg { width: 100%; height: auto; display: block; overflow: visible; }
   .orbit text { font-family: var(--font-sans); font-style: italic; font-weight: 300; }
@@ -275,6 +274,7 @@
   <div class="group">
     <span class="status" id="status">Guardado</span>
     <button data-act="export">Descargar HTML</button>
+    <button data-act="recover" hidden>Recuperar cambios</button>
     <button data-act="reset">Volver al original</button>
     <button data-act="exit" class="main">Listo (E)</button>
   </div>
@@ -388,34 +388,18 @@
 <!-- ======================= SLIDE 8 · EL PORTFOLIO ======================= -->
 <section class="slide">
   <div class="label">Portfolio</div>
-  <div class="body narrow">
+  <div class="journey">
     <h2 class="title"><span class="t-text">El portfolio</span></h2>
-    <ul class="rows">
-      <li><span class="meta">01</span><span>Siempre actualizado.</span></li>
-      <li><span class="meta">02</span><span>Con los proyectos que <span class="accent">querés hacer</span>, no solo los que te tocaron.</span></li>
-    </ul>
-  </div>
-  <div class="doodle stack" aria-hidden="true">
-    <svg viewBox="0 0 420 260" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round">
-      <g stroke="#8C8C8C" stroke-dasharray="4 5" stroke-width="1.2">
-        <path d="M30 175 V75 M150 230 V130 M270 175 V75"/>
-      </g>
-      <path d="M150 120 L270 175 L150 230 L30 175 Z" fill="#fff"/>
-      <path d="M150 70 L270 125 L150 180 L30 125 Z" fill="#fff"/>
-      <path d="M150 20 L270 75 L150 130 L30 75 Z" fill="#fff"/>
-      <g stroke-width="1.2">
-        <path d="M100 66 L170 98 M88 76 L150 104 M118 62 L178 90"/>
-      </g>
-      <circle cx="160" cy="62" r="9" fill="#fff"/>
-      <g stroke-width="1.2">
-        <path d="M270 75 H330 M270 125 H330 M270 175 H330"/>
-      </g>
-      <g fill="#000" stroke="none" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-style="italic" font-size="17">
-        <text x="338" y="80">#03</text>
-        <text x="338" y="130">#02</text>
-        <text x="338" y="180">#01</text>
-      </g>
-    </svg>
+    <div class="cols">
+      <ul class="rows">
+        <li><span class="meta">01</span><span>Siempre actualizado.</span></li>
+        <li><span class="meta">02</span><span>Con los proyectos que <span class="accent">querés hacer</span>, no solo los que te tocaron. Es decir, proyectos personales, re si.</span></li>
+      </ul>
+      <div class="video-box">
+        <video data-file="videos/portfolio.mp4" src="videos/portfolio.mp4" autoplay muted loop playsinline></video>
+        <div class="placeholder"></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -771,10 +755,18 @@
     }, 400);
   }
 
-  // Si hay cambios guardados de esta misma versión del archivo, se cargan
+  // Si hay cambios guardados de esta misma versión del archivo, se cargan.
+  // Si son de una versión anterior del archivo, se apartan y se pueden
+  // recuperar desde el modo edición ("Recuperar cambios").
+  const PREV = KEY + '-anterior';
+  let hasPrev = false;
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (saved && saved.base === BASE && saved.html) deck.innerHTML = saved.html;
+    if (saved && saved.html) {
+      if (saved.base === BASE) deck.innerHTML = saved.html;
+      else { localStorage.setItem(PREV, JSON.stringify(saved)); localStorage.removeItem(KEY); }
+    }
+    hasPrev = !!localStorage.getItem(PREV);
   } catch (err) {}
 
   /* ---------- Modo edición ---------- */
@@ -975,10 +967,21 @@
       case 'export': exportHTML(); break;
       case 'reset':
         if (confirm('¿Volver a la versión original? Se pierden los cambios guardados en este navegador.')) {
-          try { localStorage.removeItem(KEY); } catch (err) {}
+          try { localStorage.removeItem(KEY); localStorage.removeItem(PREV); } catch (err) {}
           store.clear().catch(() => {}).finally(() => location.reload());
         }
         break;
+      case 'recover': {
+        let prev = null;
+        try { prev = JSON.parse(localStorage.getItem(PREV) || 'null'); } catch (err) {}
+        if (!prev || !prev.html) { toast('No hay cambios anteriores para recuperar.'); break; }
+        if (!confirm('Esto carga los cambios que hiciste en la versión anterior de la presentación. Las slides que cambié en el archivo desde entonces vuelven a como estaban en esa versión. ¿Seguir?')) break;
+        deck.innerHTML = prev.html;
+        refresh(); prepare(deck); show(Math.min(current, slides.length - 1)); save();
+        try { localStorage.removeItem(PREV); } catch (err) {}
+        document.querySelector('[data-act="recover"]').hidden = true;
+        break;
+      }
       case 'exit': setEditing(false); break;
     }
   }
@@ -1007,6 +1010,10 @@
   }
 
   /* ---------- Arranque ---------- */
+  if (hasPrev) {
+    document.querySelector('[data-act="recover"]').hidden = false;
+    setTimeout(() => toast('Hay cambios tuyos de una versión anterior. Para recuperarlos: E y después "Recuperar cambios".', 8000), 800);
+  }
   refresh();
   prepare(deck);
   let last = performance.now();
