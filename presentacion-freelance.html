@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cómo arranqué como freelance — Esteban González</title>
-<meta name="claude:search" content="Presentación de nueve slides en español sobre cómo empezar como freelance en motion design desde Uruguay hacia el mercado europeo. Se navega con las flechas del teclado y se pone en pantalla completa con F. Estilo editorial sobre papel blanco, como el rediseño del portfolio y la newsletter What the tech: títulos en serif itálica con bordes de tinta y círculos, órbitas dibujadas a mano, un acento verde y espacios para video. Similar a un deck de keynote o charla.">
+<meta name="claude:search" content="Presentación editable en español sobre cómo empezar como freelance en motion design desde Uruguay hacia el mercado europeo. Se navega con las flechas y se edita en el navegador con la tecla E: textos, videos y slides nuevas. Estilo editorial sobre papel blanco, como el rediseño del portfolio y la newsletter What the tech: títulos en serif itálica con un leve pixelado, órbitas dibujadas a mano y un acento verde. Similar a un deck de keynote o charla.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -75,9 +75,9 @@
   .body { grid-column: 7 / 22; grid-row: 1; }
   .body.narrow { grid-column: 7 / 19; }
 
-  /* ---------- Títulos hechos a mano ----------
-     Serif itálica bold, comprimida, con borde de tinta
-     que tiembla y círculos huecos alrededor (los pone el script). */
+  /* ---------- Títulos ----------
+     Serif itálica bold, comprimida, con el pixelado de Motion, Now
+     al 15% y círculos huecos alrededor (los pone el script). */
   .title {
     position: relative;
     font-family: var(--font-display);
@@ -93,7 +93,13 @@
     display: block;
     transform: scaleX(.88);
     transform-origin: left center;
-    filter: url(#ink);
+    filter: url(#pix0);
+    animation: pix-cycle .75s step-end infinite;
+  }
+  @keyframes pix-cycle {
+    0%      { filter: url(#pix0); }
+    33.333% { filter: url(#pix1); }
+    66.667% { filter: url(#pix2); }
   }
   .title .t-dots { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
   .title .t-dots i {
@@ -133,7 +139,7 @@
   .cover h1.title { margin-bottom: 7vmin; }
   .cover .orbit { grid-column: 17 / 25; grid-row: 1; align-self: start; margin-top: -10vh; }
 
-  /* ---------- Video con recuadro de reserva ---------- */
+  /* ---------- Video o imagen con recuadro de reserva ---------- */
   .video-box {
     position: relative;
     width: 100%;
@@ -147,12 +153,12 @@
     background-size: 2.4vmin 2.4vmin;
     overflow: hidden;
   }
-  .video-box video {
+  .video-box video, .video-box img {
     position: absolute; inset: 0; width: 100%; height: 100%;
     object-fit: cover;
     opacity: 0;                 /* se muestra solo si el archivo carga */
   }
-  .video-box.loaded video { opacity: 1; }
+  .video-box.loaded video, .video-box.loaded img { opacity: 1; }
   .video-box .placeholder {
     position: absolute; inset: 0;
     display: flex; align-items: center; justify-content: center;
@@ -181,12 +187,12 @@
   .orbit svg { width: 100%; height: auto; display: block; overflow: visible; }
   .orbit text { font-family: var(--font-sans); font-style: italic; font-weight: 300; }
 
-  /* ---------- Cierre ---------- */
+  /* ---------- Frase grande y cierre ---------- */
   .closing h1.title { font-size: 10vmin; max-width: 19ch; margin-bottom: 6vmin; }
   .link { color: var(--accent); text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px; }
 
   /* ---------- Nombre, número de slide y ayuda ---------- */
-  #name, #counter, #hint {
+  #name, #counter, #hint, #editBtn {
     position: fixed; z-index: 10;
     font-family: var(--font-sans); font-size: var(--small);
   }
@@ -194,30 +200,148 @@
   #counter { right: var(--margin); bottom: 3vh; color: var(--muted); letter-spacing: .04em; }
   #hint    { left: var(--margin); bottom: 3vh; color: var(--muted); transition: opacity 1s ease; }
   #hint.hide { opacity: 0; }
+  #editBtn {
+    right: calc(var(--margin) + 8vmin); bottom: 2.6vh;
+    background: none; border: 0; color: var(--muted); cursor: pointer;
+    text-decoration: underline; text-underline-offset: .2em;
+    opacity: 0; transition: opacity .3s ease;
+  }
+  body.moving #editBtn { opacity: 1; }
   body.no-cursor { cursor: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .title .t-text { animation: none; }
+  }
+
+  /* =========================================================
+     MODO EDICIÓN (tecla E)
+     ========================================================= */
+  #toolbar {
+    position: fixed; z-index: 30; left: 50%; top: 1.4vh; transform: translateX(-50%);
+    display: none; flex-wrap: wrap; justify-content: center; gap: 6px;
+    max-width: calc(100vw - 24px);
+    padding: 8px; border: 1px solid var(--ink); border-radius: 12px; background: var(--paper);
+    font: 13px/1 var(--font-sans); color: var(--ink);
+    box-shadow: 0 6px 24px rgba(0,0,0,.08);
+  }
+  body.editing #toolbar { display: flex; }
+  body.editing #editBtn, body.editing #hint { display: none; }
+  #toolbar .group { display: flex; gap: 4px; align-items: center; padding-right: 6px; border-right: 1px solid var(--line); }
+  #toolbar .group:last-child { border-right: 0; padding-right: 0; }
+  #toolbar button {
+    font: inherit; color: inherit; background: var(--paper);
+    border: 1px solid var(--line); border-radius: 999px; padding: 7px 11px; cursor: pointer;
+  }
+  #toolbar button:hover { border-color: var(--ink); }
+  #toolbar button.main { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  #toolbar .status { color: var(--muted); min-width: 64px; text-align: center; }
+
+  body.editing [contenteditable] { outline: 1px dashed rgba(46,125,70,.45); outline-offset: .5vmin; cursor: text; }
+  body.editing [contenteditable]:focus { outline: 1px solid var(--accent); }
+  body.editing .title .t-text { animation: none; filter: none; }
+
+  .media-edit {
+    position: absolute; left: 1.2vmin; right: 1.2vmin; bottom: 1.2vmin; z-index: 2;
+    display: flex; gap: 6px; font: 13px/1 var(--font-sans);
+  }
+  .media-edit button, .media-edit input {
+    font: inherit; border: 1px solid var(--ink); border-radius: 999px; padding: 7px 11px; background: var(--paper); color: var(--ink);
+  }
+  .media-edit button { cursor: pointer; white-space: nowrap; }
+  .media-edit input { flex: 1; min-width: 0; }
+
+  #toast {
+    position: fixed; z-index: 40; left: 50%; bottom: 3vh; transform: translateX(-50%);
+    max-width: min(640px, 90vw); padding: 12px 16px; border-radius: 10px;
+    background: var(--ink); color: var(--paper); font: 14px/1.4 var(--font-sans);
+    opacity: 0; pointer-events: none; transition: opacity .3s ease;
+  }
+  #toast.show { opacity: 1; }
 </style>
 </head>
 <body>
 
-<!-- Filtro de tinta para los títulos: bordes rugosos que tiemblan -->
+<!-- Pixelado de Motion, Now al 15%: la letra se muestrea en una grilla de
+     puntos que crecen como cuadraditos, y ese resultado se suma al 15%
+     sobre la letra limpia. Sin ruido. Tres fases de grilla que se alternan. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <filter id="ink" x="-5%" y="-10%" width="110%" height="120%">
-    <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="1" result="noise">
-      <animate attributeName="seed" values="1;4;7;10" dur="0.48s" calcMode="discrete" repeatCount="indefinite"/>
-    </feTurbulence>
-    <feDisplacementMap id="ink-amount" in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+  <filter id="pix0" x="-6%" y="-10%" width="112%" height="120%" color-interpolation-filters="sRGB">
+    <feFlood x="0" y="0" width="1" height="1" flood-color="#000" result="dot"/>
+    <feOffset in="dot" x="0" y="0" width="4" height="4" result="cell"/>
+    <feTile in="cell" result="grid"/>
+    <feComposite in="SourceGraphic" in2="grid" operator="in" result="dots"/>
+    <feMorphology in="dots" operator="dilate" radius="2" result="blocks"/>
+    <feGaussianBlur in="blocks" stdDeviation="1.2" result="soft"/>
+    <feComponentTransfer in="soft" result="pix"><feFuncA type="linear" slope="8" intercept="-2.8"/></feComponentTransfer>
+    <feComponentTransfer in="pix" result="pix15"><feFuncA type="linear" slope="0.15"/></feComponentTransfer>
+    <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="pix15"/></feMerge>
+  </filter>
+  <filter id="pix1" x="-6%" y="-10%" width="112%" height="120%" color-interpolation-filters="sRGB">
+    <feFlood x="2" y="1" width="1" height="1" flood-color="#000" result="dot"/>
+    <feOffset in="dot" x="2" y="1" width="4" height="4" result="cell"/>
+    <feTile in="cell" result="grid"/>
+    <feComposite in="SourceGraphic" in2="grid" operator="in" result="dots"/>
+    <feMorphology in="dots" operator="dilate" radius="2" result="blocks"/>
+    <feGaussianBlur in="blocks" stdDeviation="1.2" result="soft"/>
+    <feComponentTransfer in="soft" result="pix"><feFuncA type="linear" slope="8" intercept="-2.8"/></feComponentTransfer>
+    <feComponentTransfer in="pix" result="pix15"><feFuncA type="linear" slope="0.15"/></feComponentTransfer>
+    <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="pix15"/></feMerge>
+  </filter>
+  <filter id="pix2" x="-6%" y="-10%" width="112%" height="120%" color-interpolation-filters="sRGB">
+    <feFlood x="1" y="3" width="1" height="1" flood-color="#000" result="dot"/>
+    <feOffset in="dot" x="1" y="3" width="4" height="4" result="cell"/>
+    <feTile in="cell" result="grid"/>
+    <feComposite in="SourceGraphic" in2="grid" operator="in" result="dots"/>
+    <feMorphology in="dots" operator="dilate" radius="2" result="blocks"/>
+    <feGaussianBlur in="blocks" stdDeviation="1.2" result="soft"/>
+    <feComponentTransfer in="soft" result="pix"><feFuncA type="linear" slope="8" intercept="-2.8"/></feComponentTransfer>
+    <feComponentTransfer in="pix" result="pix15"><feFuncA type="linear" slope="0.15"/></feComponentTransfer>
+    <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="pix15"/></feMerge>
   </filter>
 </svg>
 
 <div id="name">Esteban González</div>
 
+<!-- Barra del modo edición -->
+<div id="toolbar" role="toolbar" aria-label="Edición">
+  <div class="group">
+    <button data-act="prev" title="Slide anterior">←</button>
+    <button data-act="next" title="Slide siguiente">→</button>
+  </div>
+  <div class="group">
+    <button data-act="add-text">+ Slide lista</button>
+    <button data-act="add-video">+ Slide video</button>
+    <button data-act="add-quote">+ Slide frase</button>
+  </div>
+  <div class="group">
+    <button data-act="dup">Duplicar</button>
+    <button data-act="up" title="Mover antes">↑</button>
+    <button data-act="down" title="Mover después">↓</button>
+    <button data-act="del">Borrar</button>
+  </div>
+  <div class="group">
+    <button data-act="row-add">+ Fila</button>
+    <button data-act="row-del">− Fila</button>
+    <button data-act="bold"><b>N</b></button>
+    <button data-act="green" style="color:var(--accent)">Verde</button>
+    <button data-act="orbit">Órbita</button>
+  </div>
+  <div class="group">
+    <span class="status" id="status">Guardado</span>
+    <button data-act="export">Descargar HTML</button>
+    <button data-act="reset">Volver al original</button>
+    <button data-act="exit" class="main">Listo (E)</button>
+  </div>
+</div>
+<input type="file" id="fileInput" accept="video/*,image/*" hidden>
+
 <!-- =========================================================
      SLIDES
-     Cada slide es un <section class="slide">.
-     El orden en el código es el orden de la presentación.
-     Los títulos llevan <span class="t-text">; los círculos se agregan solos.
+     Se editan desde el navegador: tecla E (o "Editar" abajo a la derecha).
+     Los cambios quedan guardados en este navegador. Para dejarlos en el
+     archivo, "Descargar HTML" y reemplazá este archivo por el descargado.
      ========================================================= -->
-
+<main id="deck">
 
 <!-- ======================= SLIDE 1 · PORTADA ======================= -->
 <section class="slide cover">
@@ -229,10 +353,8 @@
       <li><span class="meta">Desde</span><span>Motion designer · Barcelona</span></li>
     </ul>
   </div>
-  <!-- Órbita: las letras de los círculos se cambian en data-letters -->
   <div class="orbit" data-letters="H O L A" aria-hidden="true"></div>
 </section>
-
 
 <!-- ======================= SLIDE 2 · MI PRIMER REEL ======================= -->
 <section class="slide reel">
@@ -240,14 +362,12 @@
   <div class="body narrow">
     <h2 class="title"><span class="t-text">Mi primer reel</span></h2>
     <div class="video-box">
-      <video src="videos/primer-reel.mp4" autoplay muted loop playsinline></video>
-      <div class="placeholder">VIDEO: primer-reel.mp4</div>
+      <video data-file="videos/EstebanG_Reel22.mp4" src="videos/EstebanG_Reel22.mp4" autoplay muted loop playsinline></video>
+      <div class="placeholder"></div>
     </div>
-    <!-- Línea de contexto editable -->
-    <p class="caption">Mi primer reel.<span class="muted">Año, contexto, qué quería mostrar.</span></p>
+    <p class="caption">Reel 2022.<span class="muted">Año, contexto, qué quería mostrar.</span></p>
   </div>
 </section>
-
 
 <!-- ======================= SLIDE 3 · LO QUE ME FUNCIONÓ ======================= -->
 <section class="slide">
@@ -261,7 +381,6 @@
   </div>
 </section>
 
-
 <!-- ======================= SLIDE 4 · LO QUE HARÍA ANTES ======================= -->
 <section class="slide">
   <div class="label"><span class="mark" aria-hidden="true">H</span>Con lo que sé hoy</div>
@@ -274,22 +393,17 @@
   </div>
 </section>
 
-
 <!-- ======================= SLIDE 5 · A QUIÉN ESCRIBIRLE ======================= -->
 <section class="slide">
   <div class="label"><span class="mark" aria-hidden="true">P</span>Contacto</div>
   <div class="body">
     <h2 class="title"><span class="t-text">A quién escribirle</span></h2>
     <ul class="rows">
-      <li><span class="meta">01</span><span>
-        Estudios y productoras: al <b>productor</b>.
-        <span class="quote">“Soy freelance y tengo disponibilidad el mes que viene.”</span>
-      </span></li>
+      <li><span class="meta">01</span><span>Estudios y productoras: al <b>productor</b>. <span class="quote">“Soy freelance y tengo disponibilidad el mes que viene.”</span></span></li>
       <li><span class="meta">02</span><span>Los productores valoran la disponibilidad. Los directores creativos, no tanto.</span></li>
     </ul>
   </div>
 </section>
-
 
 <!-- ======================= SLIDE 6 · MI RECORRIDO ======================= -->
 <section class="slide">
@@ -297,7 +411,6 @@
   <div class="journey">
     <h2 class="title"><span class="t-text">Proyecto a proyecto, <span class="accent">corrigiendo el rumbo</span></span></h2>
     <div class="cols">
-      <!-- Hitos: editá año y texto. Agregá o borrá <li> según necesites. -->
       <ul class="rows">
         <li><span class="meta">20XX</span><span>Primer trabajo freelance en Uruguay</span></li>
         <li><span class="meta">20XX</span><span>Proyecto propio</span></li>
@@ -306,15 +419,27 @@
         <li><span class="meta">Hoy</span><span>Hito actual</span></li>
       </ul>
       <div class="video-box">
-        <video src="videos/recorrido.mp4" autoplay muted loop playsinline></video>
-        <div class="placeholder">VIDEO: recorrido.mp4</div>
+        <video data-file="videos/Reel23-21.mp4" src="videos/Reel23-21.mp4" autoplay muted loop playsinline></video>
+        <div class="placeholder"></div>
       </div>
     </div>
   </div>
 </section>
 
+<!-- ======================= SLIDE 7 · BRANDING REEL ======================= -->
+<section class="slide reel">
+  <div class="label">Branding</div>
+  <div class="body narrow">
+    <h2 class="title"><span class="t-text">Branding reel</span></h2>
+    <div class="video-box">
+      <video data-file="videos/BrandReel-03.mp4" src="videos/BrandReel-03.mp4" autoplay muted loop playsinline></video>
+      <div class="placeholder"></div>
+    </div>
+    <p class="caption">Branding reel.<span class="muted">Una línea de contexto.</span></p>
+  </div>
+</section>
 
-<!-- ======================= SLIDE 7 · EL PORTFOLIO ======================= -->
+<!-- ======================= SLIDE 8 · EL PORTFOLIO ======================= -->
 <section class="slide">
   <div class="label">Portfolio</div>
   <div class="body narrow">
@@ -324,7 +449,6 @@
       <li><span class="meta">02</span><span>Con los proyectos que <span class="accent">querés hacer</span>, no solo los que te tocaron.</span></li>
     </ul>
   </div>
-  <!-- Dibujo: pila isométrica de proyectos -->
   <div class="doodle stack" aria-hidden="true">
     <svg viewBox="0 0 420 260" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round">
       <g stroke="#8C8C8C" stroke-dasharray="4 5" stroke-width="1.2">
@@ -349,8 +473,7 @@
   </div>
 </section>
 
-
-<!-- ======================= SLIDE 8 · LA PLATA ======================= -->
+<!-- ======================= SLIDE 9 · LA PLATA ======================= -->
 <section class="slide">
   <div class="label">Dinero</div>
   <div class="body" style="grid-column: 7 / 19">
@@ -362,7 +485,6 @@
       <li><span class="meta">04</span><span>La tarifa se defiende mejor con trabajo. <span class="accent">Es un círculo.</span></span></li>
     </ul>
   </div>
-  <!-- Dibujo: mapa con un pin y sombra punteada -->
   <div class="doodle map" aria-hidden="true">
     <svg viewBox="0 0 260 230" fill="none" stroke="#000" stroke-width="1.5" stroke-linejoin="round">
       <rect x="10" y="10" width="240" height="170" rx="22" fill="#FAFAFA"/>
@@ -377,7 +499,7 @@
         <path d="M108 122 L158 126 L156 164 L110 162 Z"/>
         <path d="M172 130 L230 132 L228 162 L170 164 Z"/>
       </g>
-      <g id="map-stipple" fill="#000" stroke="none"></g>
+      <g class="map-stipple" fill="#000" stroke="none"></g>
       <path d="M130 118 C112 98 112 70 130 70 C148 70 148 98 130 118 Z" fill="#fff" stroke-width="1.8"/>
       <circle cx="130" cy="86" r="6" fill="#fff"/>
       <path d="M144 80 L196 58" stroke-width="1.2"/>
@@ -387,14 +509,11 @@
   </div>
 </section>
 
-
-<!-- ======================= SLIDE 9 · CIERRE ======================= -->
+<!-- ======================= SLIDE 10 · CIERRE ======================= -->
 <section class="slide closing">
   <div class="label">Gracias</div>
   <div class="body">
-    <!-- Frase de cierre editable -->
     <h1 class="title"><span class="t-text">Se puede. <span class="accent">Empezá a mostrarte antes de estar lista.</span></span></h1>
-    <!-- Contactos: el de Instagram todavía es un placeholder -->
     <ul class="rows">
       <li><span class="meta">Web</span><span class="link">estebangonzalez.co</span></li>
       <li><span class="meta">Email</span><span class="link">hey@estebangonzalez.co</span></li>
@@ -404,60 +523,68 @@
   </div>
 </section>
 
-
-<!-- =========================================================
-     PLANTILLA DE SLIDE VACÍA
-     Para agregar una slide: copiá uno de los bloques <section> de abajo
-     (sin las líneas de este comentario) y pegalo donde quieras dentro
-     de la lista de slides de arriba. El número de slide se actualiza solo.
-
-<section class="slide">
-  <div class="label">Sección</div>
-  <div class="body">
-    <h2 class="title"><span class="t-text">Título de la slide</span></h2>
-    <ul class="rows">
-      <li><span class="meta">01</span><span>Primera idea.</span></li>
-      <li><span class="meta">02</span><span>Segunda idea.</span></li>
-    </ul>
-  </div>
-</section>
-
-     Variante con video (título arriba, video abajo con una línea de contexto):
-
-<section class="slide reel">
-  <div class="label">Sección</div>
-  <div class="body narrow">
-    <h2 class="title"><span class="t-text">Título</span></h2>
-    <div class="video-box">
-      <video src="videos/nombre-del-video.mp4" autoplay muted loop playsinline></video>
-      <div class="placeholder">VIDEO: nombre-del-video.mp4</div>
-    </div>
-    <p class="caption">Una línea de contexto.</p>
-  </div>
-</section>
-
-     ========================================================= -->
-
+</main>
 
 <div id="counter"></div>
-<div id="hint">← → para navegar · F pantalla completa</div>
+<div id="hint">← → navegar · F pantalla completa · E editar</div>
+<button id="editBtn" type="button">Editar</button>
+<div id="toast" role="status"></div>
 
 <script>
-  const slides  = Array.from(document.querySelectorAll('.slide'));
+{
+  const deck    = document.getElementById('deck');
   const counter = document.getElementById('counter');
   const hint    = document.getElementById('hint');
+  const toolbar = document.getElementById('toolbar');
+  const statusEl = document.getElementById('status');
+  const fileInput = document.getElementById('fileInput');
+  const toastEl = document.getElementById('toast');
   const still   = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NS = 'http://www.w3.org/2000/svg';
+  const KEY = 'presentacion-freelance';
+  const EDITABLE = '.label, .t-text, .rows li > span, .caption, .body > p:not(.caption)';
+
+  let slides = [];
   let current = 0;
+  let editing = false;
+  let lastEdit = null;
+  let pendingBox = null;
 
   const pad = n => String(n).padStart(2, '0');
+  const refresh = () => { slides = Array.from(deck.querySelectorAll('.slide')); };
+  const hash = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return String(h); };
+  const isTyping = () => { const a = document.activeElement; return a && (a.isContentEditable || a.tagName === 'INPUT'); };
 
+  function toast(msg, ms = 3500) {
+    toastEl.textContent = msg; toastEl.classList.add('show');
+    clearTimeout(toast.t); toast.t = setTimeout(() => toastEl.classList.remove('show'), ms);
+  }
+
+  /* ---------- Videos e imágenes guardados en este navegador ---------- */
+  const store = (() => {
+    let dbp;
+    const open = () => dbp || (dbp = new Promise((res, rej) => {
+      const r = indexedDB.open('presentacion-media', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('files');
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    }));
+    const run = (mode, fn) => open().then(db => new Promise((res, rej) => {
+      const t = db.transaction('files', mode); const req = fn(t.objectStore('files'));
+      t.oncomplete = () => res(req && req.result); t.onerror = () => rej(t.error);
+    }));
+    return {
+      get: k => run('readonly', s => s.get(k)),
+      set: (k, v) => run('readwrite', s => s.put(v, k)),
+      clear: () => run('readwrite', s => s.clear()),
+    };
+  })();
+
+  /* ---------- Navegación ---------- */
   function show(i) {
     current = Math.max(0, Math.min(slides.length - 1, i));
     slides.forEach((s, idx) => s.classList.toggle('active', idx === current));
     counter.textContent = pad(current + 1) + ' / ' + pad(slides.length);
     history.replaceState(null, '', '#' + (current + 1));
-
-    // Reinicia los videos de la slide activa
     slides[current].querySelectorAll('video').forEach(v => {
       v.currentTime = 0;
       const p = v.play(); if (p) p.catch(() => {});
@@ -471,39 +598,40 @@
   }
 
   document.addEventListener('keydown', e => {
+    if (isTyping()) {
+      if (e.key === 'Escape') document.activeElement.blur();
+      return;
+    }
     if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(current + 1); }
     else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key))    { e.preventDefault(); show(current - 1); }
     else if (e.key === 'Home') show(0);
     else if (e.key === 'End')  show(slides.length - 1);
     else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+    else if (e.key === 'e' || e.key === 'E') setEditing(!editing);
     hint.classList.add('hide');
   });
 
-  // Clic: derecha avanza, izquierda retrocede
+  // Clic: derecha avanza, izquierda retrocede (no en modo edición)
   document.addEventListener('click', e => {
+    if (editing || e.target.closest('button, input, #toolbar')) return;
     show(e.clientX > window.innerWidth / 2 ? current + 1 : current - 1);
     hint.classList.add('hide');
-  });
-
-  // Videos: si el archivo carga, se muestra; si no, queda el recuadro "VIDEO: ..."
-  document.querySelectorAll('.video-box video').forEach(v => {
-    const box = v.closest('.video-box');
-    v.addEventListener('loadeddata', () => box.classList.add('loaded'));
-    v.addEventListener('error', () => box.classList.remove('loaded'));
-    if (v.readyState >= 2) box.classList.add('loaded');
   });
 
   // Oculta el cursor después de unos segundos sin moverlo
   let cursorTimer;
   document.addEventListener('mousemove', () => {
     document.body.classList.remove('no-cursor');
+    document.body.classList.add('moving');
     clearTimeout(cursorTimer);
-    cursorTimer = setTimeout(() => document.body.classList.add('no-cursor'), 2000);
+    cursorTimer = setTimeout(() => {
+      document.body.classList.remove('moving');
+      if (!editing) document.body.classList.add('no-cursor');
+    }, 2000);
   });
-
   setTimeout(() => hint.classList.add('hide'), 5000);
 
-  /* ---------- Números al azar, pero fijos (los dibujos salen siempre igual) ---------- */
+  /* ---------- Números al azar, pero fijos ---------- */
   function rng(seed) {
     return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
   }
@@ -512,13 +640,14 @@
   function decorateTitles(scope) {
     scope.querySelectorAll('.title').forEach((title, n) => {
       const text = title.querySelector('.t-text');
+      if (!text) return;
       let dots = title.querySelector('.t-dots');
       if (!dots) { dots = document.createElement('span'); dots.className = 't-dots'; title.prepend(dots); }
       dots.innerHTML = '';
       const box = title.getBoundingClientRect();
       if (!box.width) return;
       const size = parseFloat(getComputedStyle(title).fontSize);
-      const rand = rng(97 + n * 31 + slides.indexOf(title.closest('.slide')) * 7);
+      const rand = rng(97 + n * 31 + (text.textContent.length * 7));
       const walker = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
       const range = document.createRange();
       while (walker.nextNode()) {
@@ -540,15 +669,13 @@
         }
       }
     });
-    // El borde de tinta se ajusta al tamaño de la pantalla
-    document.getElementById('ink-amount').setAttribute('scale', Math.max(3, window.innerHeight / 180));
   }
 
   /* ---------- Órbitas con letras que giran despacio ---------- */
-  const NS = 'http://www.w3.org/2000/svg';
-  const orbits = [];
-  document.querySelectorAll('.orbit').forEach((holder, o) => {
-    const letters = (holder.dataset.letters || '').split(' ').filter(Boolean);
+  const orbitItems = [];
+  function buildOrbit(holder, o = 0) {
+    holder.innerHTML = '';
+    const letters = (holder.dataset.letters || '').split(/\s+/).filter(Boolean);
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', '0 0 720 150');
     const paths = [
@@ -563,7 +690,7 @@
       e.setAttribute('fill', 'none'); e.setAttribute('stroke', '#8C8C8C'); e.setAttribute('stroke-width', 1.5);
       svg.appendChild(e);
     });
-    const items = [...letters, '', ''].map((ch, i, all) => {
+    [...letters, '', ''].forEach((ch, i, all) => {
       const g = document.createElementNS(NS, 'g');
       const c = document.createElementNS(NS, 'circle');
       c.setAttribute('r', 18); c.setAttribute('fill', '#fff');
@@ -576,32 +703,27 @@
         g.appendChild(t);
       }
       svg.appendChild(g);
-      return { g, path: paths[i % 2], t: (i / all.length) * Math.PI * 2 + o };
+      orbitItems.push({ g, path: paths[i % 2], t: (i / all.length) * Math.PI * 2 + o });
     });
     holder.appendChild(svg);
-    orbits.push(items);
-  });
-
+    placeOrbits(0);
+  }
   function placeOrbits(dt) {
-    orbits.flat().forEach(it => {
+    for (let i = orbitItems.length - 1; i >= 0; i--) {
+      const it = orbitItems[i];
+      if (!it.g.isConnected) { orbitItems.splice(i, 1); continue; }
       it.t += it.path.speed * dt;
       const a = it.path.rot * Math.PI / 180;
       const x0 = it.path.rx * Math.cos(it.t), y0 = it.path.ry * Math.sin(it.t);
       const x = 360 + x0 * Math.cos(a) - y0 * Math.sin(a);
       const y = 75 + x0 * Math.sin(a) + y0 * Math.cos(a);
       it.g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
-    });
+    }
   }
-  let last = performance.now();
-  placeOrbits(0);
-  if (!still) requestAnimationFrame(function tick(now) {
-    placeOrbits(Math.min(.1, (now - last) / 1000)); last = now;
-    requestAnimationFrame(tick);
-  });
 
   /* ---------- Sombra punteada del pin en el mapa ---------- */
-  (() => {
-    const g = document.getElementById('map-stipple');
+  function stipple(g) {
+    if (g.childNodes.length) return;
     const rand = rng(11);
     for (let i = 0; i < 140; i++) {
       const a = rand() * Math.PI * 2, r = Math.sqrt(rand());
@@ -611,13 +733,347 @@
       dot.setAttribute('r', (.6 + rand() * .9).toFixed(2));
       g.appendChild(dot);
     }
-  })();
+  }
 
+  /* ---------- Videos e imágenes ---------- */
+  const fileName = p => (p || '').split('/').pop() || 'sin archivo';
+  function wireMedia(box) {
+    const m = box.querySelector('video, img');
+    const ph = box.querySelector('.placeholder');
+    box.classList.remove('loaded');
+    if (!m) return;
+    const kind = m.tagName === 'IMG' ? 'IMAGEN' : 'VIDEO';
+    if (ph) ph.textContent = kind + ': ' + fileName(m.dataset.file || m.getAttribute('src'));
+    const ok = () => box.classList.add('loaded');
+    if (m.tagName === 'IMG') { m.onload = ok; if (m.complete && m.naturalWidth) ok(); }
+    else { m.onloadeddata = ok; if (m.readyState >= 2) ok(); }
+    m.onerror = () => box.classList.remove('loaded');
+    if (m.dataset.local && !m.src.startsWith('blob:')) {
+      store.get(m.dataset.local).then(blob => {
+        if (blob) { m.src = URL.createObjectURL(blob); if (m.play) m.play().catch(() => {}); }
+      }).catch(() => {});
+    }
+    const input = box.querySelector('.media-edit input');
+    if (input) input.value = m.dataset.file || '';
+  }
+
+  function setMedia(box, { file, path }) {
+    const isImg = file ? file.type.startsWith('image/') : /\.(jpe?g|png|gif|webp|svg)$/i.test(path);
+    const el = document.createElement(isImg ? 'img' : 'video');
+    if (!isImg) {
+      ['autoplay', 'muted', 'loop', 'playsinline'].forEach(a => el.setAttribute(a, ''));
+      el.muted = true;
+    } else el.alt = '';
+    if (file) {
+      const key = 'm' + Date.now();
+      store.set(key, file).catch(() => toast('No se pudo guardar el archivo en este navegador.'));
+      el.dataset.local = key;
+      el.dataset.file = 'videos/' + file.name;
+      el.src = URL.createObjectURL(file);
+    } else {
+      el.dataset.file = path;
+      el.setAttribute('src', path);
+    }
+    const old = box.querySelector('video, img');
+    if (old) old.replaceWith(el); else box.prepend(el);
+    wireMedia(box);
+    if (el.play) el.play().catch(() => {});
+    save();
+  }
+
+  /* ---------- Preparar slides (al cargar y al agregar) ---------- */
+  function prepare(root) {
+    root.querySelectorAll('.orbit').forEach((o, i) => buildOrbit(o, i));
+    root.querySelectorAll('.map-stipple').forEach(stipple);
+    root.querySelectorAll('.video-box').forEach(wireMedia);
+    if (editing) decorateEditing(root, true);
+  }
+
+  /* ---------- Guardar en este navegador ---------- */
+  function serialize(forExport) {
+    const clone = deck.cloneNode(true);
+    clone.querySelectorAll('.t-dots, .media-edit').forEach(n => n.remove());
+    clone.querySelectorAll('.orbit').forEach(o => { o.innerHTML = ''; });
+    clone.querySelectorAll('.map-stipple').forEach(g => { g.innerHTML = ''; });
+    clone.querySelectorAll('[contenteditable]').forEach(n => n.removeAttribute('contenteditable'));
+    clone.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+    clone.querySelectorAll('.video-box').forEach(b => b.classList.remove('loaded'));
+    clone.querySelectorAll('.placeholder').forEach(p => { p.textContent = ''; });
+    clone.querySelectorAll('video, img').forEach(m => {
+      if (m.dataset.local) {
+        if (forExport) { m.removeAttribute('data-local'); m.setAttribute('src', m.dataset.file); }
+        else m.removeAttribute('src');
+      }
+    });
+    return clone.innerHTML;
+  }
+
+  const ORIGINAL = serialize(false);
+  const BASE = hash(ORIGINAL);
+  let saveTimer;
+  function save() {
+    statusEl.textContent = 'Guardando…';
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try {
+        localStorage.setItem(KEY, JSON.stringify({ base: BASE, html: serialize(false), at: Date.now() }));
+        statusEl.textContent = 'Guardado';
+      } catch (err) {
+        statusEl.textContent = 'Sin guardar';
+        toast('No se pudo guardar en este navegador.');
+      }
+    }, 400);
+  }
+
+  // Si hay cambios guardados de esta misma versión del archivo, se cargan
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved && saved.base === BASE && saved.html) deck.innerHTML = saved.html;
+  } catch (err) {}
+
+  /* ---------- Modo edición ---------- */
+  function decorateEditing(root, on) {
+    root.querySelectorAll(EDITABLE).forEach(el => {
+      if (on) { el.setAttribute('contenteditable', 'true'); el.spellcheck = true; }
+      else el.removeAttribute('contenteditable');
+    });
+    root.querySelectorAll('.video-box').forEach(box => {
+      let ui = box.querySelector('.media-edit');
+      if (on && !ui) {
+        ui = document.createElement('div');
+        ui.className = 'media-edit';
+        ui.innerHTML = '<button type="button" class="pick">Elegir video o imagen…</button><input type="text" spellcheck="false" placeholder="videos/archivo.mp4" aria-label="Ruta del archivo">';
+        box.appendChild(ui);
+        wireMedia(box);
+      } else if (!on && ui) ui.remove();
+    });
+  }
+
+  function setEditing(on) {
+    editing = on;
+    document.body.classList.toggle('editing', on);
+    document.body.classList.remove('no-cursor');
+    decorateEditing(deck, on);
+    if (!on) { document.activeElement?.blur?.(); decorateTitles(slides[current]); }
+    hint.classList.add('hide');
+  }
+  document.getElementById('editBtn').addEventListener('click', () => setEditing(true));
+
+  deck.addEventListener('focusin', e => { if (e.target.isContentEditable) lastEdit = e.target; });
+
+  let titleTimer;
+  deck.addEventListener('input', e => {
+    if (!editing || e.target.tagName === 'INPUT') return;
+    save();
+    if (e.target.closest('.title')) {
+      clearTimeout(titleTimer);
+      titleTimer = setTimeout(() => decorateTitles(slides[current]), 300);
+    }
+  });
+
+  // Pegar siempre como texto plano
+  deck.addEventListener('paste', e => {
+    if (!editing || !e.target.closest('[contenteditable]')) return;
+    e.preventDefault();
+    document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain'));
+  });
+
+  // Enter en una fila crea otra; en el resto, Shift+Enter hace salto de línea
+  deck.addEventListener('keydown', e => {
+    if (!editing || e.key !== 'Enter' || e.shiftKey) return;
+    const el = e.target.closest('[contenteditable]');
+    if (!el) return;
+    e.preventDefault();
+    if (el.closest('.rows li')) act('row-add'); else el.blur();
+  });
+
+  // Cambiar el video o la imagen
+  deck.addEventListener('click', e => {
+    const pick = e.target.closest('.media-edit .pick');
+    if (!pick) return;
+    pendingBox = pick.closest('.video-box');
+    fileInput.value = '';
+    fileInput.click();
+  });
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files[0];
+    if (file && pendingBox) setMedia(pendingBox, { file });
+  });
+  deck.addEventListener('change', e => {
+    if (!e.target.matches('.media-edit input')) return;
+    const path = e.target.value.trim();
+    if (path) setMedia(e.target.closest('.video-box'), { path });
+  });
+
+  /* ---------- Slides nuevas ---------- */
+  const TEMPLATES = {
+    text: `<section class="slide">
+  <div class="label">Sección</div>
+  <div class="body">
+    <h2 class="title"><span class="t-text">Título de la slide</span></h2>
+    <ul class="rows">
+      <li><span class="meta">01</span><span>Primera idea.</span></li>
+      <li><span class="meta">02</span><span>Segunda idea.</span></li>
+    </ul>
+  </div>
+</section>`,
+    video: `<section class="slide reel">
+  <div class="label">Sección</div>
+  <div class="body narrow">
+    <h2 class="title"><span class="t-text">Título</span></h2>
+    <div class="video-box">
+      <video data-file="videos/nombre-del-video.mp4" src="videos/nombre-del-video.mp4" autoplay muted loop playsinline></video>
+      <div class="placeholder"></div>
+    </div>
+    <p class="caption">Una línea de contexto.</p>
+  </div>
+</section>`,
+    quote: `<section class="slide closing">
+  <div class="label">Sección</div>
+  <div class="body">
+    <h1 class="title"><span class="t-text">Una frase grande.</span></h1>
+  </div>
+</section>`,
+  };
+
+  function insertSlide(el) {
+    slides[current].after(el);
+    refresh(); prepare(el);
+    show(current + 1); save();
+  }
+  function cleanCopy(slide) {
+    const c = slide.cloneNode(true);
+    c.querySelectorAll('.t-dots, .media-edit').forEach(n => n.remove());
+    c.querySelectorAll('.orbit').forEach(o => { o.innerHTML = ''; });
+    c.querySelectorAll('.map-stipple').forEach(g => { g.innerHTML = ''; });
+    c.classList.remove('active');
+    return c;
+  }
+
+  function selectionAccent() {
+    const sel = getSelection();
+    if (!sel.rangeCount || sel.isCollapsed) return toast('Seleccioná el texto que querés en verde.');
+    const r = sel.getRangeAt(0);
+    const node = r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentElement;
+    if (!node.closest('[contenteditable]')) return;
+    const existing = node.closest('.accent');
+    if (existing && deck.contains(existing)) {
+      existing.replaceWith(...existing.childNodes);
+    } else {
+      const span = document.createElement('span');
+      span.className = 'accent';
+      span.appendChild(r.extractContents());
+      r.insertNode(span);
+    }
+    save(); decorateTitles(slides[current]);
+  }
+
+  function act(name) {
+    const slide = slides[current];
+    switch (name) {
+      case 'prev': show(current - 1); break;
+      case 'next': show(current + 1); break;
+      case 'add-text':
+      case 'add-video':
+      case 'add-quote': {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = TEMPLATES[name.slice(4)];
+        insertSlide(tmp.firstElementChild);
+        break;
+      }
+      case 'dup': insertSlide(cleanCopy(slide)); break;
+      case 'up':
+        if (current > 0) { slides[current - 1].before(slide); refresh(); show(current - 1); save(); }
+        break;
+      case 'down':
+        if (current < slides.length - 1) { slides[current + 1].after(slide); refresh(); show(current + 1); save(); }
+        break;
+      case 'del':
+        if (slides.length > 1 && confirm('¿Borrar esta slide?')) {
+          slide.remove(); refresh(); show(Math.min(current, slides.length - 1)); save();
+        }
+        break;
+      case 'row-add': {
+        let li = lastEdit && slide.contains(lastEdit) ? lastEdit.closest('li') : null;
+        let list = li ? li.parentElement : slide.querySelector('.rows');
+        if (!list) {
+          list = document.createElement('ul'); list.className = 'rows';
+          (slide.querySelector('.body, .journey') || slide).appendChild(list);
+        }
+        const n = list.children.length + 1;
+        const row = document.createElement('li');
+        row.innerHTML = `<span class="meta">${pad(n)}</span><span>Nueva idea.</span>`;
+        if (li) li.after(row); else list.appendChild(row);
+        decorateEditing(row, true);
+        const text = row.lastElementChild;
+        text.focus();
+        getSelection().selectAllChildren(text);
+        save();
+        break;
+      }
+      case 'row-del': {
+        const li = lastEdit && slide.contains(lastEdit) ? lastEdit.closest('li') : null;
+        if (li) { li.remove(); lastEdit = null; save(); }
+        else toast('Hacé clic en la fila que querés borrar.');
+        break;
+      }
+      case 'bold': document.execCommand('bold'); save(); break;
+      case 'green': selectionAccent(); break;
+      case 'orbit': {
+        const o = slide.querySelector('.orbit');
+        if (!o) { toast('Esta slide no tiene órbita.'); break; }
+        const v = prompt('Letras de la órbita, separadas por espacios:', o.dataset.letters || '');
+        if (v != null) { o.dataset.letters = v.trim().toUpperCase(); buildOrbit(o); save(); }
+        break;
+      }
+      case 'export': exportHTML(); break;
+      case 'reset':
+        if (confirm('¿Volver a la versión original? Se pierden los cambios guardados en este navegador.')) {
+          try { localStorage.removeItem(KEY); } catch (err) {}
+          store.clear().catch(() => {}).finally(() => location.reload());
+        }
+        break;
+      case 'exit': setEditing(false); break;
+    }
+  }
+
+  toolbar.addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+  toolbar.addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]');
+    if (b) act(b.dataset.act);
+  });
+
+  /* ---------- Descargar el HTML con los cambios ---------- */
+  function exportHTML() {
+    const doc = document.documentElement.cloneNode(true);
+    doc.querySelector('#deck').innerHTML = serialize(true);
+    const body = doc.querySelector('body');
+    body.removeAttribute('class');
+    const html = '<!DOCTYPE html>\n' + doc.outerHTML;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    a.download = 'presentacion-freelance.html';
+    document.body.appendChild(a); a.click(); a.remove();
+    const files = [...new Set(Array.from(deck.querySelectorAll('[data-local]')).map(m => fileName(m.dataset.file)))];
+    toast(files.length
+      ? 'Descargado. Poné estos archivos en la carpeta videos/, al lado del HTML: ' + files.join(', ')
+      : 'Descargado. Reemplazá el archivo de la presentación por este.', 7000);
+  }
+
+  /* ---------- Arranque ---------- */
+  refresh();
+  prepare(deck);
+  let last = performance.now();
+  if (!still) requestAnimationFrame(function tick(now) {
+    placeOrbits(Math.min(.1, (now - last) / 1000)); last = now;
+    requestAnimationFrame(tick);
+  });
   window.addEventListener('resize', () => decorateTitles(slides[current]));
   document.fonts?.ready.then(() => decorateTitles(slides[current]));
 
   // Arranca en la slide del hash (#3) o en la primera
   show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+}
 </script>
 </body>
 </html>
