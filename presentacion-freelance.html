@@ -4,17 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cómo arranqué como freelance — Esteban González</title>
-<meta name="claude:search" content="Presentación editable en español sobre cómo empezar como freelance en motion design desde Uruguay hacia el mercado europeo. Se navega con las flechas y se edita en el navegador con la tecla E: textos, videos y slides nuevas. Estilo editorial sobre papel blanco, como el rediseño del portfolio y la newsletter What the tech: títulos en serif itálica con círculos huecos, órbitas dibujadas a mano y un acento verde. Similar a un deck de keynote o charla.">
+<meta name="claude:search" content="Presentación editable en español sobre cómo empezar como freelance en motion design desde Uruguay hacia el mercado europeo. Se navega con las flechas y se edita en el navegador con la tecla E: textos, videos y slides nuevas. Estilo editorial sobre papel blanco, como el rediseño del portfolio y la newsletter What the tech: títulos condensados con círculos huecos, órbitas dibujadas a mano y un acento naranja. Similar a un deck de keynote o charla.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400;1,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 
 <style>
   /* =========================================================
      AJUSTES RÁPIDOS: colores y tipografías
      Estética del rediseño del portfolio (What the tech):
-     papel blanco, tinta negra, un solo acento verde.
+     papel blanco, tinta negra, un solo acento naranja.
      ========================================================= */
   :root {
     --paper:   #FFFFFF;   /* fondo */
@@ -24,9 +24,9 @@
     --muted:   #777777;   /* texto secundario */
     --orbit:   #8C8C8C;   /* líneas finas de órbita */
     --line:    #EEEEEE;   /* bordes y divisores */
-    --accent:  #2E7D46;   /* el único color de acento */
+    --accent:  #EF5B32;   /* el único color de acento: el naranja de tmsc */
 
-    --font-display: "Lora", Georgia, serif;          /* títulos: itálica bold */
+    --font-display: "Archivo Narrow", "Arial Narrow", sans-serif;  /* títulos */
     --font-serif:   "Lora", Georgia, serif;          /* texto corrido */
     --font-sans:    "Helvetica Neue", Helvetica, Arial, sans-serif;  /* etiquetas */
 
@@ -76,23 +76,20 @@
   .body.narrow { grid-column: 7 / 19; }
 
   /* ---------- Títulos ----------
-     Serif itálica bold, comprimida, texto limpio,
+     Archivo Narrow, texto limpio,
      con círculos huecos alrededor (los pone el script). */
   .title {
     position: relative;
     font-family: var(--font-display);
-    font-style: italic;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--ink);
-    line-height: .92;
+    line-height: .95;
     letter-spacing: -.01em;
     margin-bottom: 6vmin;
   }
   .title .t-text {
     position: relative; z-index: 1;
     display: block;
-    transform: scaleX(.88);
-    transform-origin: left center;
   }
   .title .t-dots { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
   .title .t-dots i {
@@ -225,7 +222,7 @@
   #toolbar button.main { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   #toolbar .status { color: var(--muted); min-width: 64px; text-align: center; }
 
-  body.editing [contenteditable] { outline: 1px dashed rgba(46,125,70,.45); outline-offset: .5vmin; cursor: text; }
+  body.editing [contenteditable] { outline: 1px dashed rgba(239,91,50,.5); outline-offset: .5vmin; cursor: text; }
   body.editing [contenteditable]:focus { outline: 1px solid var(--accent); }
 
   .media-edit {
@@ -272,7 +269,7 @@
     <button data-act="row-add">+ Fila</button>
     <button data-act="row-del">− Fila</button>
     <button data-act="bold"><b>N</b></button>
-    <button data-act="green" style="color:var(--accent)">Verde</button>
+    <button data-act="green" style="color:var(--accent)">Naranja</button>
     <button data-act="orbit">Órbita</button>
   </div>
   <div class="group">
@@ -901,7 +898,7 @@
 
   function selectionAccent() {
     const sel = getSelection();
-    if (!sel.rangeCount || sel.isCollapsed) return toast('Seleccioná el texto que querés en verde.');
+    if (!sel.rangeCount || sel.isCollapsed) return toast('Seleccioná el texto que querés en naranja.');
     const r = sel.getRangeAt(0);
     const node = r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentElement;
     if (!node.closest('[contenteditable]')) return;
@@ -1018,7 +1015,11 @@
     requestAnimationFrame(tick);
   });
   window.addEventListener('resize', () => decorateTitles(slides[current]));
-  document.fonts?.ready.then(() => decorateTitles(slides[current]));
+  // Los círculos se recalculan cuando termina de cargar la tipografía de los títulos
+  if (document.fonts) {
+    document.fonts.load('600 1em "Archivo Narrow"').then(() => decorateTitles(slides[current])).catch(() => {});
+    document.fonts.addEventListener?.('loadingdone', () => decorateTitles(slides[current]));
+  }
 
   // Arranca en la slide del hash (#3) o en la primera
   show((parseInt(location.hash.slice(1), 10) || 1) - 1);
