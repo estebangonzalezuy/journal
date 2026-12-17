@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cómo arranqué como freelance — Esteban González</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  /* =========================================================
+     AJUSTES RÁPIDOS: colores y tipografías
+     ========================================================= */
+  :root {
+    --bg:      #0E0E0E;   /* fondo */
+    --text:    #EDEBE6;   /* texto principal */
+    --muted:   #8A8781;   /* texto secundario */
+    --line:    #2A2927;   /* líneas y recuadros */
+    --accent:  #FF5B2E;   /* el único color de acento */
+
+    --font-title: "Archivo Narrow", "Arial Narrow", sans-serif;
+    --font-body:  "Inter", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+
+    --pad: 8vmin;         /* margen de las slides (el "aire") */
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- Slides ---------- */
+  .slide {
+    position: absolute; inset: 0;
+    padding: var(--pad) calc(var(--pad) * 1.4);
+    display: flex; flex-direction: column; justify-content: center;
+    opacity: 0; visibility: hidden;
+    transform: translateY(1.5vmin);
+    transition: opacity .5s ease, transform .5s ease, visibility 0s linear .5s;
+  }
+  .slide.active {
+    opacity: 1; visibility: visible; transform: none;
+    transition: opacity .5s ease, transform .5s ease, visibility 0s;
+  }
+
+  /* ---------- Tipografía ---------- */
+  .kicker {
+    font-family: var(--font-body);
+    font-size: 1.6vmin;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 3vmin;
+  }
+  h1, h2 {
+    font-family: var(--font-title);
+    font-weight: 600;
+    line-height: .95;
+    letter-spacing: -.01em;
+  }
+  h1 { font-size: 11vmin; max-width: 16ch; }
+  h2 { font-size: 7.5vmin; max-width: 18ch; margin-bottom: 6vmin; }
+  .accent { color: var(--accent); }
+
+  p, li { font-size: 3vmin; line-height: 1.4; }
+  .muted { color: var(--muted); }
+
+  /* Listas: una idea por renglón */
+  ul.points { list-style: none; display: flex; flex-direction: column; gap: 3.6vmin; max-width: 62ch; }
+  ul.points li { position: relative; padding-left: 5vmin; }
+  ul.points li::before {
+    content: counter(item, decimal-leading-zero);
+    counter-increment: item;
+    position: absolute; left: 0; top: .9vmin;
+    font-family: var(--font-title);
+    font-size: 2vmin;
+    color: var(--accent);
+  }
+  ul.points { counter-reset: item; }
+  .quote { font-style: normal; color: var(--text); border-left: 2px solid var(--accent); padding-left: 2vmin; display: inline-block; margin-top: 1.2vmin; }
+
+  /* ---------- Portada ---------- */
+  .cover { justify-content: space-between; }
+  .cover .bottom { display: flex; justify-content: space-between; align-items: flex-end; }
+  .cover .name { font-family: var(--font-title); font-size: 3.4vmin; font-weight: 500; }
+  .cover .name span { display: block; font-family: var(--font-body); font-size: 1.8vmin; color: var(--muted); margin-top: .8vmin; }
+  .rule { width: 8vmin; height: 2px; background: var(--accent); }
+
+  /* ---------- Layout en dos columnas (texto + video) ---------- */
+  .split { display: grid; grid-template-columns: 1fr 1.5fr; gap: 6vmin; align-items: center; height: 100%; }
+
+  /* ---------- Video con recuadro de reserva ---------- */
+  .video-box {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--line);
+    background: #141413;
+    overflow: hidden;
+  }
+  .video-box video {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover;
+    opacity: 0;                 /* se muestra solo si el archivo carga */
+    transition: opacity .4s ease;
+  }
+  .video-box.loaded video { opacity: 1; }
+  .video-box .placeholder {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-title);
+    font-size: 2.4vmin; letter-spacing: .12em;
+    color: var(--muted);
+  }
+  .video-box.loaded .placeholder { display: none; }
+
+  /* ---------- Línea de tiempo ---------- */
+  .timeline { list-style: none; position: relative; display: flex; flex-direction: column; gap: 3vmin; padding-left: 4vmin; }
+  .timeline::before { content: ""; position: absolute; left: .5vmin; top: 1vmin; bottom: 1vmin; width: 1px; background: var(--line); }
+  .timeline li { position: relative; }
+  .timeline li::before {
+    content: ""; position: absolute; left: -4vmin; top: 1vmin;
+    width: 1.1vmin; height: 1.1vmin; border-radius: 50%;
+    background: var(--bg); border: 1px solid var(--accent);
+  }
+  .timeline li:last-child::before { background: var(--accent); }
+  .timeline .year { font-family: var(--font-title); font-size: 2vmin; color: var(--accent); display: block; }
+  .timeline .what { font-size: 2.6vmin; }
+
+  /* ---------- Cierre ---------- */
+  .closing h1 { font-size: 10vmin; max-width: 18ch; }
+  .contacts { display: flex; gap: 6vmin; margin-top: 8vmin; }
+  .contacts p { font-size: 2.2vmin; }
+  .contacts .label { font-size: 1.5vmin; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .6vmin; }
+
+  /* ---------- Número de slide y ayuda ---------- */
+  #counter {
+    position: fixed; right: 3vmin; bottom: 2.6vmin;
+    font-family: var(--font-title); font-size: 1.7vmin;
+    color: var(--muted); letter-spacing: .08em;
+    z-index: 10;
+  }
+  #hint {
+    position: fixed; left: 3vmin; bottom: 2.6vmin;
+    font-size: 1.4vmin; color: var(--muted);
+    opacity: .7; transition: opacity 1s ease; z-index: 10;
+  }
+  #hint.hide { opacity: 0; }
+  body.no-cursor { cursor: none; }
+</style>
+</head>
+<body>
+
+<!-- =========================================================
+     SLIDES
+     Cada slide es un <section class="slide">.
+     El orden en el código es el orden de la presentación.
+     ========================================================= -->
+
+
+<!-- ======================= SLIDE 1 · PORTADA ======================= -->
+<section class="slide cover">
+  <div class="kicker">Charla con Lucía</div>
+  <h1>Cómo arranqué como freelance <span class="accent">(y qué haría antes)</span></h1>
+  <div class="bottom">
+    <div class="name">Esteban González<span>Motion designer · Barcelona</span></div>
+    <div class="rule"></div>
+  </div>
+</section>
+
+
+<!-- ======================= SLIDE 2 · MI PRIMER REEL ======================= -->
+<section class="slide">
+  <div class="split">
+    <div>
+      <div class="kicker">01 · El comienzo</div>
+      <h2>Mi primer reel</h2>
+      <!-- Línea de contexto editable -->
+      <p class="muted">Año, contexto, qué quería mostrar.</p>
+    </div>
+    <div class="video-box">
+      <video src="videos/primer-reel.mp4" autoplay muted loop playsinline></video>
+      <div class="placeholder">VIDEO: primer-reel.mp4</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================= SLIDE 3 · LO QUE ME FUNCIONÓ ======================= -->
+<section class="slide">
+  <div class="kicker">02 · Al principio</div>
+  <h2>Lo que me funcionó</h2>
+  <ul class="points">
+    <li>Una tarea fija de contacto: publicar en LinkedIn todos los días.</li>
+    <li>Arrancar con un proyecto propio: empezás con un interés real.</li>
+  </ul>
+</section>
+
+
+<!-- ======================= SLIDE 4 · LO QUE HARÍA ANTES ======================= -->
+<section class="slide">
+  <div class="kicker">03 · Con lo que sé hoy</div>
+  <h2>Lo que haría antes</h2>
+  <ul class="points">
+    <li>Mostrarme como alguien activo, no como “freelance disponible”.</li>
+    <li>Que te vean y te escriban. Y escribirle vos a la gente.</li>
+  </ul>
+</section>
+
+
+<!-- ======================= SLIDE 5 · A QUIÉN ESCRIBIRLE ======================= -->
+<section class="slide">
+  <div class="kicker">04 · Contacto</div>
+  <h2>A quién escribirle</h2>
+  <ul class="points">
+    <li>
+      Estudios y productoras: al <span class="accent">productor</span>.<br>
+      <span class="quote">“Soy freelance y tengo disponibilidad el mes que viene.”</span>
+    </li>
+    <li>Los productores valoran la disponibilidad. Los directores creativos, no tanto.</li>
+  </ul>
+</section>
+
+
+<!-- ======================= SLIDE 6 · MI RECORRIDO ======================= -->
+<section class="slide">
+  <div class="split">
+    <div>
+      <div class="kicker">05 · Recorrido</div>
+      <h2 style="margin-bottom:4vmin">Proyecto a proyecto, <span class="accent">corrigiendo el rumbo</span></h2>
+      <!-- Hitos: editá año y texto. Agregá o borrá <li> según necesites. -->
+      <ul class="timeline">
+        <li><span class="year">20XX</span><span class="what">Primer trabajo freelance en Uruguay</span></li>
+        <li><span class="year">20XX</span><span class="what">Proyecto propio</span></li>
+        <li><span class="year">20XX</span><span class="what">Llegada a Barcelona</span></li>
+        <li><span class="year">20XX</span><span class="what">Primer cliente europeo</span></li>
+        <li><span class="year">Hoy</span><span class="what">Hito actual</span></li>
+      </ul>
+    </div>
+    <div class="video-box">
+      <video src="videos/recorrido.mp4" autoplay muted loop playsinline></video>
+      <div class="placeholder">VIDEO: recorrido.mp4</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================= SLIDE 7 · EL PORTFOLIO ======================= -->
+<section class="slide">
+  <div class="kicker">06 · Portfolio</div>
+  <h2>El portfolio</h2>
+  <ul class="points">
+    <li>Siempre actualizado.</li>
+    <li>Con los proyectos que <span class="accent">querés hacer</span>, no solo los que te tocaron.</li>
+  </ul>
+</section>
+
+
+<!-- ======================= SLIDE 8 · LA PLATA ======================= -->
+<section class="slide">
+  <div class="kicker">07 · Dinero</div>
+  <h2>La plata</h2>
+  <ul class="points">
+    <li>Tener un fondo de reserva.</li>
+    <li>Si estás en otro país, es normal que te quieran ajustar el presupuesto.</li>
+    <li>Si me voy dos meses a Argentina, cobro lo mismo. La tarifa no depende de dónde estoy.</li>
+    <li>La tarifa se defiende mejor con trabajo. <span class="accent">Es un círculo.</span></li>
+  </ul>
+</section>
+
+
+<!-- ======================= SLIDE 9 · CIERRE ======================= -->
+<section class="slide closing">
+  <div class="kicker">Gracias</div>
+  <!-- Frase de cierre editable -->
+  <h1>Se puede. <span class="accent">Empezá a mostrarte antes de estar lista.</span></h1>
+  <!-- Contactos: reemplazá los placeholders -->
+  <div class="contacts">
+    <p><span class="label">Web</span>tusitio.com</p>
+    <p><span class="label">Email</span>tu@email.com</p>
+    <p><span class="label">LinkedIn</span>/in/tu-usuario</p>
+    <p><span class="label">Instagram</span>@tu-usuario</p>
+  </div>
+</section>
+
+
+<!-- =========================================================
+     PLANTILLA DE SLIDE VACÍA
+     Para agregar una slide: copiá uno de los bloques <section> de abajo
+     (sin las líneas de este comentario) y pegalo donde quieras dentro
+     de la lista de slides de arriba. El número de slide se actualiza solo.
+
+<section class="slide">
+  <div class="kicker">00 · Sección</div>
+  <h2>Título de la slide</h2>
+  <ul class="points">
+    <li>Primera idea.</li>
+    <li>Segunda idea.</li>
+  </ul>
+</section>
+
+     Variante con video (texto a la izquierda, video a la derecha):
+
+<section class="slide">
+  <div class="split">
+    <div>
+      <div class="kicker">00 · Sección</div>
+      <h2>Título</h2>
+      <p class="muted">Una línea de contexto.</p>
+    </div>
+    <div class="video-box">
+      <video src="videos/nombre-del-video.mp4" autoplay muted loop playsinline></video>
+      <div class="placeholder">VIDEO: nombre-del-video.mp4</div>
+    </div>
+  </div>
+</section>
+
+     ========================================================= -->
+
+
+<div id="counter"></div>
+<div id="hint">← → para navegar · F pantalla completa</div>
+
+<script>
+  const slides  = Array.from(document.querySelectorAll('.slide'));
+  const counter = document.getElementById('counter');
+  const hint    = document.getElementById('hint');
+  let current = 0;
+
+  const pad = n => String(n).padStart(2, '0');
+
+  function show(i) {
+    current = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, idx) => s.classList.toggle('active', idx === current));
+    counter.textContent = pad(current + 1) + ' / ' + pad(slides.length);
+    history.replaceState(null, '', '#' + (current + 1));
+
+    // Reinicia los videos de la slide activa
+    slides[current].querySelectorAll('video').forEach(v => {
+      v.currentTime = 0;
+      const p = v.play(); if (p) p.catch(() => {});
+    });
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.();
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(current + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key))    { e.preventDefault(); show(current - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End')  show(slides.length - 1);
+    else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+    hint.classList.add('hide');
+  });
+
+  // Clic: derecha avanza, izquierda retrocede
+  document.addEventListener('click', e => {
+    show(e.clientX > window.innerWidth / 2 ? current + 1 : current - 1);
+    hint.classList.add('hide');
+  });
+
+  // Videos: si el archivo carga, se muestra; si no, queda el recuadro "VIDEO: ..."
+  document.querySelectorAll('.video-box video').forEach(v => {
+    const box = v.closest('.video-box');
+    v.addEventListener('loadeddata', () => box.classList.add('loaded'));
+    v.addEventListener('error', () => box.classList.remove('loaded'));
+    if (v.readyState >= 2) box.classList.add('loaded');
+  });
+
+  // Oculta el cursor después de unos segundos sin moverlo
+  let cursorTimer;
+  document.addEventListener('mousemove', () => {
+    document.body.classList.remove('no-cursor');
+    clearTimeout(cursorTimer);
+    cursorTimer = setTimeout(() => document.body.classList.add('no-cursor'), 2000);
+  });
+
+  setTimeout(() => hint.classList.add('hide'), 5000);
+
+  // Arranca en la slide del hash (#3) o en la primera
+  show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>
